@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#0b0f18" />
   <title>Date-Night Map · Lake Hills, Bellevue &amp; Seattle</title>
   <meta name="description" content="Interactive date-night map of 22 curated live music lounges, cabaret theaters, dine-in cinemas, speakeasies, skyline bars, and game lounges within 30 minutes of Lake Hills, Bellevue, WA." />
   <meta property="og:title" content="Date-Night Map · Lake Hills, Bellevue & Seattle" />
-  <meta property="og:description" content="22 curated Bellevue & Seattle date-night spots: live music, cabaret & cinema, speakeasies, skyline views, and social lounges — filterable by type, day, and closing time." />
+  <meta property="og:description" content="22 curated Bellevue & Seattle date-night spots — live music, cabaret, cinemas, speakeasies, skyline views & games, filterable by area, type, day, and closing time." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
@@ -15,203 +15,290 @@
 </head>
 <body>
   <div class="app-shell" id="appShell" data-mobile-view="list">
-    <!-- Compact Mobile Header & View Switcher -->
-    <header class="mobile-topbar">
-      <div class="mobile-topbar-row">
-        <div class="mobile-brand">
-          <span class="mobile-brand-eyebrow">Lake Hills, Bellevue WA</span>
-          <h1 class="mobile-brand-title">Date-Night Map</h1>
-        </div>
-        <div class="mobile-topbar-actions">
-          <button type="button" class="icon-pill-btn" id="mobileFilterToggle" aria-expanded="false" aria-controls="filtersPanel">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-            <span>Filters</span>
-            <span class="filter-active-dot" id="mobileFilterDot" hidden></span>
-          </button>
-          <button type="button" class="icon-pill-btn accent" id="mobileShareBtn" title="Share link">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span>Share</span>
-          </button>
-        </div>
-      </div>
-      <div class="mobile-nav-row">
-        <div class="segmented-switch" role="tablist" aria-label="View mode">
-          <button type="button" class="seg-btn active" id="tabListBtn" data-view="list" role="tab" aria-selected="true">
-            List <span class="seg-count" id="mobileListCount">22</span>
-          </button>
-          <button type="button" class="seg-btn" id="tabMapBtn" data-view="map" role="tab" aria-selected="false">
-            Map
-          </button>
-        </div>
-        <button type="button" class="tonight-chip" id="mobileTonightBtn">
-          <span class="pulse-dot"></span>
-          <span id="mobileTonightLabel">Tonight</span>
-        </button>
-      </div>
-    </header>
 
-    <!-- Sidebar (Desktop left column / Mobile List & Collapsible Filters) -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="sidebar-header-top">
-          <div>
-            <div class="eyebrow">Live Music &middot; Theater &middot; Speakeasies &middot; Social</div>
-            <h1 class="title">Date-Night Map</h1>
-          </div>
-          <button type="button" class="share-header-btn" id="desktopShareBtn" title="Copy or share current view link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span>Share</span>
-          </button>
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <h1 class="brand-title">Date-Night Map</h1>
+          <span class="brand-loc">
+            <span class="home-dot" aria-hidden="true"></span>
+            Lake Hills, Bellevue WA
+          </span>
         </div>
-        <div class="subtitle">
-          <span class="home-dot" aria-hidden="true"></span>
-          <span>From Lake Hills, Bellevue WA (&le; 30 min drive)</span>
-        </div>
-      </div>
 
-      <div class="filters" id="filtersPanel">
-        <div class="search-wrap">
+        <div class="topbar-search">
           <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Search venue, vibe, neighborhood, parking..." aria-label="Search venues" />
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Search place, vibe, jazz, free parking..." aria-label="Search venues" />
           <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>&times;</button>
         </div>
 
-        <div>
-          <div class="filter-label-row">
-            <span>Type of Place</span>
-            <span id="selectedTypeLabel" class="accent-amber">All Types</span>
+        <div class="topbar-right">
+          <div class="region-switch" id="regionSwitch" role="group" aria-label="Filter by region">
+            <button type="button" class="region-btn active" data-region="All">All <span class="count-dim" id="regCountAll">22</span></button>
+            <button type="button" class="region-btn" data-region="Eastside">Eastside <span class="count-dim" id="regCountEastside">8</span></button>
+            <button type="button" class="region-btn" data-region="Seattle">Seattle <span class="count-dim" id="regCountSeattle">14</span></button>
           </div>
-          <div class="type-pills" id="typePills" role="group" aria-label="Filter by type of place">
-            <button type="button" class="type-pill active" data-type="All">All</button>
-            <button type="button" class="type-pill" data-type="live_music"><span class="type-dot dot-live_music"></span>Live Music</button>
-            <button type="button" class="type-pill" data-type="theater_cinema"><span class="type-dot dot-theater_cinema"></span>Theater &amp; Cinema</button>
-            <button type="button" class="type-pill" data-type="speakeasy"><span class="type-dot dot-speakeasy"></span>Speakeasy &amp; Views</button>
-            <button type="button" class="type-pill" data-type="games_social"><span class="type-dot dot-games_social"></span>Games &amp; Social</button>
-          </div>
-        </div>
 
-        <div>
-          <div class="filter-label-row">
-            <span>Day of Week</span>
-            <div class="day-label-actions">
-              <button type="button" class="inline-action-link" id="desktopTonightBtn">Tonight</button>
-              <span class="sep-dot">&middot;</span>
-              <span id="selectedDayLabel" class="accent-emerald">All Days</span>
-            </div>
-          </div>
-          <div class="day-pills" id="dayPills" role="group" aria-label="Filter by day of week"></div>
-        </div>
-
-        <div>
-          <div class="filter-label-row">
-            <span>Time Closed (Open Until)</span>
-            <span id="selectedCloseLabel" class="accent-sky">Any Time</span>
-          </div>
-          <div class="close-pills" id="closePills" role="group" aria-label="Filter by closing time">
-            <button type="button" class="close-pill active" data-close="0">Any</button>
-            <button type="button" class="close-pill" data-close="22">10 PM+</button>
-            <button type="button" class="close-pill" data-close="23">11 PM+</button>
-            <button type="button" class="close-pill" data-close="24">12 AM+</button>
-            <button type="button" class="close-pill" data-close="26">2 AM</button>
-          </div>
-        </div>
-
-        <div class="two-col-filters">
-          <div>
-            <div class="filter-label-row"><span>Region</span></div>
-            <div class="region-pills" id="regionPills" role="group" aria-label="Filter by region">
-              <button type="button" class="region-pill active" data-region="All">All</button>
-              <button type="button" class="region-pill" data-region="Eastside">Eastside</button>
-              <button type="button" class="region-pill" data-region="Seattle">Seattle</button>
-            </div>
-          </div>
-          <div class="slider-wrap">
-            <div class="filter-label-row">
-              <span>Max Drive</span>
-              <span id="driveVal" class="accent-amber">30 min</span>
-            </div>
-            <input id="driveSlider" type="range" min="15" max="30" step="1" value="30" aria-label="Maximum drive time in minutes" />
-          </div>
-        </div>
-
-        <div class="toggle-strip">
-          <label class="checkbox-row">
-            <input type="checkbox" id="onlyLiveToggle" />
-            <span>Live music / shows only</span>
-          </label>
-          <button type="button" class="picks-toggle-btn" id="picksOnlyBtn" aria-pressed="false" title="Show saved favorites only">
+          <button type="button" class="topbar-btn picks-btn" id="picksOnlyBtn" aria-pressed="false" title="Show saved Picks only">
             <span class="heart-glyph" aria-hidden="true">&#9829;</span>
-            <span>Picks</span>
-            <span class="picks-count" id="picksCount">0</span>
+            <span class="btn-label">Picks</span>
+            <span class="badge-num" id="picksCount">0</span>
+          </button>
+
+          <button type="button" class="topbar-btn share-btn" id="shareBtn" title="Share current view or venue link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span class="btn-label">Share</span>
           </button>
         </div>
+      </div>
 
-        <div class="mobile-filter-footer">
-          <button type="button" class="ghost-btn" id="mobileResetFiltersBtn">Reset</button>
-          <button type="button" class="primary-btn" id="mobileApplyFiltersBtn">Show Results</button>
+      <!-- Desktop Filter Ribbon (Single clean row; popovers for secondary controls) -->
+      <div class="filter-ribbon" id="desktopFilterRibbon">
+        <div class="type-strip" role="group" aria-label="Filter by type of place">
+          <button type="button" class="chip active" data-type="All">All Places</button>
+          <button type="button" class="chip" data-type="live_music"><span class="dot dot-live_music"></span>Live Music</button>
+          <button type="button" class="chip" data-type="theater_cinema"><span class="dot dot-theater_cinema"></span>Theater &amp; Cinema</button>
+          <button type="button" class="chip" data-type="speakeasy"><span class="dot dot-speakeasy"></span>Speakeasy &amp; Views</button>
+          <button type="button" class="chip" data-type="games_social"><span class="dot dot-games_social"></span>Games &amp; Social</button>
+        </div>
+
+        <div class="filter-dropdowns">
+          <!-- Day dropdown -->
+          <div class="popover-anchor">
+            <button type="button" class="filter-trigger" id="dayTrigger" aria-expanded="false" aria-haspopup="true">
+              <span class="trigger-text" id="dayTriggerText">Any Day</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="popover-panel" id="dayPopover" hidden>
+              <div class="popover-head">
+                <span>Choose Night</span>
+                <button type="button" class="text-link" id="popoverTonightBtn">Tonight</button>
+              </div>
+              <div class="day-grid" id="desktopDayGrid"></div>
+              <p class="popover-hint">Automatically hides spots closed that night.</p>
+            </div>
+          </div>
+
+          <!-- Closing Time dropdown -->
+          <div class="popover-anchor">
+            <button type="button" class="filter-trigger" id="closeTrigger" aria-expanded="false" aria-haspopup="true">
+              <span class="trigger-text" id="closeTriggerText">Closes: Any</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="popover-panel popover-narrow" id="closePopover" hidden>
+              <div class="popover-head"><span>Open Until</span></div>
+              <div class="option-stack" id="desktopCloseOptions">
+                <button type="button" class="opt-btn active" data-close="0"><span>Any closing time</span></button>
+                <button type="button" class="opt-btn" data-close="22"><span>10:00 PM or later</span></button>
+                <button type="button" class="opt-btn" data-close="23"><span>11:00 PM or later</span></button>
+                <button type="button" class="opt-btn" data-close="24"><span>Midnight (12 AM)+</span></button>
+                <button type="button" class="opt-btn" data-close="26"><span>Late night (2 AM)</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drive Time dropdown -->
+          <div class="popover-anchor">
+            <button type="button" class="filter-trigger" id="driveTrigger" aria-expanded="false" aria-haspopup="true">
+              <span class="trigger-text" id="driveTriggerText">Drive: &le; 30m</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="popover-panel popover-narrow" id="drivePopover" hidden>
+              <div class="popover-head"><span>Max Drive from Lake Hills</span></div>
+              <div class="option-stack" id="desktopDriveOptions">
+                <button type="button" class="opt-btn active" data-drive="30"><span>Up to 30 min (All)</span></button>
+                <button type="button" class="opt-btn" data-drive="25"><span>25 min or less</span></button>
+                <button type="button" class="opt-btn" data-drive="20"><span>20 min or less</span></button>
+                <button type="button" class="opt-btn" data-drive="15"><span>15 min or less (Close by)</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Shows quick toggle -->
+          <button type="button" class="filter-trigger" id="desktopShowsToggle" aria-pressed="false">
+            <span class="trigger-text">Live Shows Only</span>
+          </button>
+
+          <button type="button" class="text-link reset-link" id="resetFiltersBtn" hidden>Reset</button>
         </div>
       </div>
 
-      <div class="results-bar">
-        <span id="resultsCount">Showing 22 of 22 spots</span>
-        <div class="results-bar-right">
-          <label class="sort-label" for="sortSelect">Sort:</label>
-          <select id="sortSelect" class="sort-select" aria-label="Sort venues">
-            <option value="drive">Drive time</option>
-            <option value="rating">Top rated</option>
-            <option value="reviews">Most reviewed</option>
-          </select>
-          <button type="button" class="inline-action-link" id="resetFiltersBtn" hidden>Reset</button>
+      <!-- Mobile Horizontal Quick-Filter Rail (1 compact row) -->
+      <div class="mobile-rail" id="mobileRail">
+        <button type="button" class="rail-chip rail-filters-btn" id="mobileFiltersBtn" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <span>Filters</span>
+          <span class="rail-badge" id="mobileFilterCount" hidden>0</span>
+        </button>
+        <button type="button" class="rail-chip" id="mobileTonightChip">Tonight</button>
+        <button type="button" class="rail-chip" data-mobile-region="Eastside">Eastside</button>
+        <button type="button" class="rail-chip" data-mobile-region="Seattle">Seattle</button>
+        <button type="button" class="rail-chip" id="mobileLateChip">Open 12 AM+</button>
+        <button type="button" class="rail-chip" data-type="live_music"><span class="dot dot-live_music"></span>Live Music</button>
+        <button type="button" class="rail-chip" data-type="theater_cinema"><span class="dot dot-theater_cinema"></span>Theater</button>
+        <button type="button" class="rail-chip" data-type="speakeasy"><span class="dot dot-speakeasy"></span>Speakeasy</button>
+        <button type="button" class="rail-chip" data-type="games_social"><span class="dot dot-games_social"></span>Games</button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SPLIT WORKSPACE ==================== -->
+    <div class="workspace">
+      <!-- Calm Full-Height Editorial List -->
+      <aside class="list-pane" id="listPane">
+        <div class="list-toolbar">
+          <span class="results-summary" id="resultsCount">22 places</span>
+          <div class="sort-wrap">
+            <label for="sortSelect" class="sr-only">Sort places</label>
+            <select id="sortSelect" class="sort-select" aria-label="Sort places">
+              <option value="drive">Closest first</option>
+              <option value="rating">Highest rated</option>
+              <option value="close">Open latest</option>
+              <option value="reviews">Most reviewed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="active-chips-bar" id="activeChipsBar" hidden></div>
+
+        <div class="venue-list" id="venueList" role="list"></div>
+      </aside>
+
+      <!-- Full-Bleed Interactive Map -->
+      <main class="map-pane" id="mapPane">
+        <div id="map" role="application" aria-label="Interactive map of Bellevue and Seattle date-night spots"></div>
+
+        <div class="map-controls" role="toolbar" aria-label="Map controls">
+          <button type="button" class="map-btn" id="themeToggleBtn" title="Switch map style">Street Map</button>
+          <button type="button" class="map-btn" id="homeBtn" title="Center on Lake Hills, Bellevue">Lake Hills</button>
+          <button type="button" class="map-btn" id="fitAllBtn" title="Fit visible places">Fit View</button>
+        </div>
+
+        <div class="map-legend" aria-hidden="true">
+          <span class="legend-item"><span class="legend-swatch home"></span>Lake Hills</span>
+          <span class="legend-item"><span class="dot dot-live_music"></span>Live Music</span>
+          <span class="legend-item"><span class="dot dot-theater_cinema"></span>Theater/Cinema</span>
+          <span class="legend-item"><span class="dot dot-speakeasy"></span>Speakeasy/Views</span>
+          <span class="legend-item"><span class="dot dot-games_social"></span>Games</span>
+        </div>
+
+        <!-- Mobile Map Peek Card -->
+        <div class="map-peek-card" id="mapPeekCard" hidden aria-live="polite"></div>
+      </main>
+    </div>
+
+    <!-- Mobile Floating View Switcher Pill (Airbnb / Google Maps pattern) -->
+    <button type="button" class="mobile-fab-switch" id="mobileViewToggleBtn" aria-label="Switch between list and map">
+      <svg id="fabIconMap" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <svg id="fabIconList" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span id="fabLabel">Map</span>
+    </button>
+
+    <!-- ==================== MOBILE FILTER BOTTOM SHEET ==================== -->
+    <div class="sheet-backdrop" id="filterBackdrop" hidden></div>
+    <section class="filter-sheet" id="filterSheet" role="dialog" aria-modal="true" aria-labelledby="filterSheetTitle" aria-hidden="true">
+      <div class="sheet-handle-wrap" aria-hidden="true"><div class="sheet-handle"></div></div>
+      <div class="sheet-header">
+        <h2 id="filterSheetTitle">Filters</h2>
+        <button type="button" class="icon-btn" id="filterSheetClose" aria-label="Close filters">&times;</button>
+      </div>
+      <div class="filter-sheet-body">
+        <div class="sheet-group">
+          <div class="sheet-label">Search</div>
+          <div class="mobile-search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="mobileSearchInput" class="search-input" type="search" autocomplete="off" placeholder="Search place, vibe, parking..." aria-label="Search venues" />
+          </div>
+        </div>
+
+        <div class="sheet-group">
+          <div class="sheet-label">Region</div>
+          <div class="sheet-pills cols-3" id="mobileRegionGroup">
+            <button type="button" class="sheet-pill active" data-region="All">All (22)</button>
+            <button type="button" class="sheet-pill" data-region="Eastside">Eastside (8)</button>
+            <button type="button" class="sheet-pill" data-region="Seattle">Seattle (14)</button>
+          </div>
+        </div>
+
+        <div class="sheet-group">
+          <div class="sheet-label">Type of Place</div>
+          <div class="sheet-pills wrap" id="mobileTypeGroup">
+            <button type="button" class="sheet-pill active" data-type="All">All Places</button>
+            <button type="button" class="sheet-pill" data-type="live_music"><span class="dot dot-live_music"></span>Live Music</button>
+            <button type="button" class="sheet-pill" data-type="theater_cinema"><span class="dot dot-theater_cinema"></span>Theater &amp; Cinema</button>
+            <button type="button" class="sheet-pill" data-type="speakeasy"><span class="dot dot-speakeasy"></span>Speakeasy &amp; Views</button>
+            <button type="button" class="sheet-pill" data-type="games_social"><span class="dot dot-games_social"></span>Games &amp; Social</button>
+          </div>
+        </div>
+
+        <div class="sheet-group">
+          <div class="sheet-label-row">
+            <span class="sheet-label">Night of the Week</span>
+            <button type="button" class="text-link" id="sheetTonightBtn">Tonight</button>
+          </div>
+          <div class="day-grid" id="mobileDayGrid"></div>
+        </div>
+
+        <div class="sheet-group">
+          <div class="sheet-label">Open Until (Closing Time)</div>
+          <div class="sheet-pills wrap" id="mobileCloseGroup">
+            <button type="button" class="sheet-pill active" data-close="0">Any</button>
+            <button type="button" class="sheet-pill" data-close="22">10 PM+</button>
+            <button type="button" class="sheet-pill" data-close="23">11 PM+</button>
+            <button type="button" class="sheet-pill" data-close="24">12 AM+</button>
+            <button type="button" class="sheet-pill" data-close="26">2 AM</button>
+          </div>
+        </div>
+
+        <div class="sheet-group">
+          <div class="sheet-label">Max Drive from Lake Hills</div>
+          <div class="sheet-pills cols-4" id="mobileDriveGroup">
+            <button type="button" class="sheet-pill active" data-drive="30">30m</button>
+            <button type="button" class="sheet-pill" data-drive="25">&le;25m</button>
+            <button type="button" class="sheet-pill" data-drive="20">&le;20m</button>
+            <button type="button" class="sheet-pill" data-drive="15">&le;15m</button>
+          </div>
+        </div>
+
+        <div class="sheet-group">
+          <label class="sheet-toggle-row">
+            <span>
+              <strong>Live music or shows only</strong>
+              <small>Filter to venues with live music, cabaret, or DJs</small>
+            </span>
+            <input type="checkbox" id="mobileShowsToggle" />
+          </label>
         </div>
       </div>
-
-      <div class="venue-list" id="venueList" role="list"></div>
-    </aside>
-
-    <!-- Interactive Map Area -->
-    <main class="map-wrap" id="mapWrap">
-      <div id="map" role="application" aria-label="Interactive map of Bellevue and Seattle live music cocktail lounges"></div>
-
-      <div class="map-controls" role="toolbar" aria-label="Map controls">
-        <button type="button" class="map-btn" id="themeToggleBtn" title="Switch map basemap style">Street Map</button>
-        <button type="button" class="map-btn" id="homeBtn" title="Center on Bellevue home">Home</button>
-        <button type="button" class="map-btn" id="fitAllBtn" title="Fit all visible venues">Fit All</button>
+      <div class="sheet-footer">
+        <button type="button" class="ghost-btn" id="sheetResetBtn">Clear all</button>
+        <button type="button" class="primary-btn" id="sheetApplyBtn">Show 22 places</button>
       </div>
+    </section>
 
-      <div class="map-legend" aria-hidden="true">
-        <span class="legend-item"><span class="legend-swatch home"></span>Home</span>
-        <span class="legend-item"><span class="legend-swatch type-live_music"></span>Live Music</span>
-        <span class="legend-item"><span class="legend-swatch type-theater_cinema"></span>Theater/Cinema</span>
-        <span class="legend-item"><span class="legend-swatch type-speakeasy"></span>Speakeasy</span>
-        <span class="legend-item"><span class="legend-swatch type-games_social"></span>Games</span>
-      </div>
-
-      <!-- Mobile Bottom Map Peek Card -->
-      <div class="map-peek-card" id="mapPeekCard" hidden aria-live="polite"></div>
-    </main>
-
-    <!-- Detail Drawer / Mobile Bottom Sheet -->
-    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <!-- ==================== VENUE DETAIL DRAWER / SHEET ==================== -->
+    <div class="sheet-backdrop" id="drawerBackdrop" hidden></div>
     <section class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="false" aria-labelledby="drawerTitle" aria-hidden="true">
       <div class="sheet-handle-wrap" aria-hidden="true"><div class="sheet-handle"></div></div>
       <div class="drawer-header">
         <div class="drawer-header-text">
-          <div id="drawerCategory" class="eyebrow drawer-eyebrow"></div>
+          <div id="drawerEyebrow" class="drawer-eyebrow"></div>
           <h2 id="drawerTitle" class="drawer-title"></h2>
           <div id="drawerSub" class="drawer-sub"></div>
         </div>
         <div class="drawer-header-actions">
-          <button type="button" class="drawer-icon-btn" id="drawerHeartBtn" title="Save to Picks" aria-label="Save to Picks">&#9825;</button>
-          <button type="button" class="drawer-icon-btn" id="drawerShareBtn" title="Share this venue" aria-label="Share this venue">
+          <button type="button" class="icon-btn" id="drawerHeartBtn" title="Save to Picks" aria-label="Save to Picks">&#9825;</button>
+          <button type="button" class="icon-btn" id="drawerShareBtn" title="Share this spot" aria-label="Share this spot">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
           </button>
-          <button type="button" class="drawer-icon-btn drawer-close" id="drawerClose" title="Close details" aria-label="Close details">&times;</button>
+          <button type="button" class="icon-btn" id="drawerClose" title="Close" aria-label="Close">&times;</button>
         </div>
       </div>
       <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-footer" id="drawerFooter"></div>
     </section>
 
-    <!-- Toast feedback -->
+    <!-- Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
 

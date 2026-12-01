@@ -15,6 +15,22 @@
   const TODAY_DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date().getDay()];
   const STORAGE_PICKS_KEY = "date_night_music_picks_v1";
 
+  const TYPE_LABELS = {
+    All: "All Places",
+    live_music: "Live Music",
+    theater_cinema: "Theater & Cinema",
+    speakeasy: "Speakeasy & Views",
+    games_social: "Games & Social"
+  };
+
+  const CLOSE_LABELS = {
+    0: "Any",
+    22: "10 PM+",
+    23: "11 PM+",
+    24: "12 AM+",
+    26: "2 AM"
+  };
+
   // Verified zero-API-key Esri ArcGIS basemaps (no API key, no watermark, no OSM 418 block)
   const TILE_LAYERS = {
     dark: {
@@ -44,7 +60,7 @@
           options: {
             maxNativeZoom: 18,
             maxZoom: 19,
-            attribution: "Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, TomTom"
+            attribution: "Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN"
           }
         }
       ]
@@ -56,7 +72,7 @@
           options: {
             maxNativeZoom: 18,
             maxZoom: 19,
-            attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN"
+            attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, USGS"
           }
         }
       ]
@@ -64,13 +80,14 @@
   };
 
   const ICONS = {
-    music: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-    phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
-    ext: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+    music: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    phone: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    ext: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
     pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
-    parking: '<svg class="info-card-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>',
-    ticket: '<svg class="info-card-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
-    cocktail: '<svg class="info-card-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg>'
+    parking: '<svg class="fact-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>',
+    ticket: '<svg class="fact-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>',
+    cocktail: '<svg class="fact-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg>',
+    address: '<svg class="fact-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
   };
 
   function isMobileViewport() {
@@ -84,6 +101,49 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function formatCloseHour(h) {
+    if (h === null || h === undefined) return "Closed";
+    const totalMin = Math.round(h * 60);
+    const hrs24 = Math.floor(totalMin / 60) % 24;
+    const mins = totalMin % 60;
+    const suffix = hrs24 >= 12 ? "PM" : "AM";
+    const hrs12 = hrs24 % 12 === 0 ? 12 : hrs24 % 12;
+    return mins === 0 ? `${hrs12} ${suffix}` : `${hrs12}:${String(mins).padStart(2, "0")} ${suffix}`;
+  }
+
+  function getMaxCloseHour(venue) {
+    const vals = Object.values(venue.close_hours || {}).filter(v => v != null);
+    return vals.length ? Math.max(...vals) : 0;
+  }
+
+  function getRelevantCloseHour(venue) {
+    const ch = venue.close_hours || {};
+    if (state.day !== "All") return ch[state.day] ?? null;
+    return getMaxCloseHour(venue) || null;
+  }
+
+  function getCardCloseLabel(venue) {
+    const ch = venue.close_hours || {};
+    if (state.day !== "All") {
+      const h = ch[state.day];
+      return h == null ? `Closed ${state.day}` : `Until ${formatCloseHour(h)}`;
+    }
+    const maxH = getMaxCloseHour(venue);
+    const todayH = ch[TODAY_DAY];
+    if (state.minClose > 0 && maxH) {
+      const lateDays = WEEK_DAYS.filter(d => ch[d] != null && ch[d] >= state.minClose);
+      if (lateDays.length === 7) return `Until ${formatCloseHour(maxH)} nightly`;
+      if (lateDays.length <= 2) return `Until ${formatCloseHour(maxH)} (${lateDays.join("/")})`;
+      return `Until ${formatCloseHour(maxH)}`;
+    }
+    if (todayH != null) {
+      return maxH && maxH > todayH
+        ? `Closes ${formatCloseHour(todayH)} today (${formatCloseHour(maxH)} wknd)`
+        : `Closes ${formatCloseHour(todayH)}`;
+    }
+    return maxH ? `Until ${formatCloseHour(maxH)}` : "";
   }
 
   function loadStoredPicks() {
@@ -100,118 +160,88 @@
   function saveStoredPicks(picksSet) {
     try {
       localStorage.setItem(STORAGE_PICKS_KEY, JSON.stringify([...picksSet]));
-    } catch (_) {
-      // Ignore storage quota / private mode errors
-    }
-  }
-
-  const TYPE_LABELS = {
-    All: "All Types",
-    live_music: "Live Music",
-    theater_cinema: "Theater & Cinema",
-    speakeasy: "Speakeasy & Views",
-    games_social: "Games & Social"
-  };
-
-  const CLOSE_LABELS = {
-    0: "Any Time",
-    22: "10:00 PM+",
-    23: "11:00 PM+",
-    24: "12:00 AM+",
-    26: "2:00 AM"
-  };
-
-  function formatCloseHour(h) {
-    if (h === null || h === undefined) return "Closed";
-    const totalMin = Math.round(h * 60);
-    const hrs24 = Math.floor(totalMin / 60) % 24;
-    const mins = totalMin % 60;
-    const suffix = hrs24 >= 12 ? "PM" : "AM";
-    const hrs12 = hrs24 % 12 === 0 ? 12 : hrs24 % 12;
-    return mins === 0 ? `${hrs12} ${suffix}` : `${hrs12}:${String(mins).padStart(2, "0")} ${suffix}`;
-  }
-
-  function getVenueCloseSummary(venue) {
-    const ch = venue.close_hours || {};
-    if (state.day !== "All") {
-      const h = ch[state.day];
-      return h == null ? `Closed ${state.day}` : `Closes ${formatCloseHour(h)} (${state.day})`;
-    }
-    const todayH = ch[TODAY_DAY];
-    const allOpen = Object.values(ch).filter(v => v != null);
-    const maxH = allOpen.length ? Math.max(...allOpen) : null;
-    if (todayH != null) {
-      if (maxH != null && maxH > todayH) {
-        return `Closes ${formatCloseHour(todayH)} today · Until ${formatCloseHour(maxH)} wknd`;
-      }
-      return `Closes ${formatCloseHour(todayH)}`;
-    }
-    return maxH != null ? `Closed today · Until ${formatCloseHour(maxH)}` : "";
+    } catch (_) {}
   }
 
   const state = {
     search: "",
+    region: "All",
     placeType: "All",
     day: "All",
     minClose: 0,
-    onlyLive: false,
-    region: "All",
     maxDrive: 30,
+    onlyLive: false,
     sort: "drive",
     picksOnly: false,
     picks: loadStoredPicks(),
     selectedId: null,
     drawerOpen: false,
+    filterSheetOpen: false,
     mapStyle: "dark",
-    mobileView: "list",
-    mobileFiltersOpen: false
+    mobileView: "list"
   };
 
   // DOM refs
   const appShell = document.getElementById("appShell");
-  const sidebar = document.getElementById("sidebar");
-  const filtersPanel = document.getElementById("filtersPanel");
   const searchInput = document.getElementById("searchInput");
+  const mobileSearchInput = document.getElementById("mobileSearchInput");
   const searchClearBtn = document.getElementById("searchClearBtn");
-  const selectedTypeLabel = document.getElementById("selectedTypeLabel");
-  const selectedCloseLabel = document.getElementById("selectedCloseLabel");
-  const dayPillsEl = document.getElementById("dayPills");
-  const selectedDayLabel = document.getElementById("selectedDayLabel");
-  const onlyLiveToggle = document.getElementById("onlyLiveToggle");
   const picksOnlyBtn = document.getElementById("picksOnlyBtn");
   const picksCountEl = document.getElementById("picksCount");
-  const driveSlider = document.getElementById("driveSlider");
-  const driveValEl = document.getElementById("driveVal");
+  const shareBtn = document.getElementById("shareBtn");
   const sortSelect = document.getElementById("sortSelect");
   const resultsCountEl = document.getElementById("resultsCount");
-  const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+  const activeChipsBar = document.getElementById("activeChipsBar");
   const venueListEl = document.getElementById("venueList");
+  const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+  // Desktop popover triggers & panels
+  const dayTrigger = document.getElementById("dayTrigger");
+  const dayTriggerText = document.getElementById("dayTriggerText");
+  const dayPopover = document.getElementById("dayPopover");
+  const desktopDayGrid = document.getElementById("desktopDayGrid");
+  const closeTrigger = document.getElementById("closeTrigger");
+  const closeTriggerText = document.getElementById("closeTriggerText");
+  const closePopover = document.getElementById("closePopover");
+  const driveTrigger = document.getElementById("driveTrigger");
+  const driveTriggerText = document.getElementById("driveTriggerText");
+  const drivePopover = document.getElementById("drivePopover");
+  const desktopShowsToggle = document.getElementById("desktopShowsToggle");
+
+  // Mobile refs
+  const mobileFiltersBtn = document.getElementById("mobileFiltersBtn");
+  const mobileFilterCount = document.getElementById("mobileFilterCount");
+  const mobileTonightChip = document.getElementById("mobileTonightChip");
+  const mobileLateChip = document.getElementById("mobileLateChip");
+  const mobileDayGrid = document.getElementById("mobileDayGrid");
+  const mobileShowsToggle = document.getElementById("mobileShowsToggle");
+  const filterSheet = document.getElementById("filterSheet");
+  const filterBackdrop = document.getElementById("filterBackdrop");
+  const sheetApplyBtn = document.getElementById("sheetApplyBtn");
+  const mobileViewToggleBtn = document.getElementById("mobileViewToggleBtn");
+  const fabIconMap = document.getElementById("fabIconMap");
+  const fabIconList = document.getElementById("fabIconList");
+  const fabLabel = document.getElementById("fabLabel");
+  const mapPeekCard = document.getElementById("mapPeekCard");
+
+  // Drawer refs
   const detailDrawer = document.getElementById("detailDrawer");
   const drawerBackdrop = document.getElementById("drawerBackdrop");
-  const drawerCategory = document.getElementById("drawerCategory");
+  const drawerEyebrow = document.getElementById("drawerEyebrow");
   const drawerTitle = document.getElementById("drawerTitle");
   const drawerSub = document.getElementById("drawerSub");
   const drawerBody = document.getElementById("drawerBody");
+  const drawerFooter = document.getElementById("drawerFooter");
   const drawerHeartBtn = document.getElementById("drawerHeartBtn");
   const drawerShareBtn = document.getElementById("drawerShareBtn");
   const drawerClose = document.getElementById("drawerClose");
+
+  // Map control refs
   const themeToggleBtn = document.getElementById("themeToggleBtn");
   const homeBtn = document.getElementById("homeBtn");
   const fitAllBtn = document.getElementById("fitAllBtn");
-  const mapPeekCard = document.getElementById("mapPeekCard");
   const toastEl = document.getElementById("toast");
 
-  // Mobile DOM refs
-  const mobileFilterToggle = document.getElementById("mobileFilterToggle");
-  const mobileFilterDot = document.getElementById("mobileFilterDot");
-  const mobileListCount = document.getElementById("mobileListCount");
-  const mobileTonightBtn = document.getElementById("mobileTonightBtn");
-  const mobileTonightLabel = document.getElementById("mobileTonightLabel");
-  const desktopTonightBtn = document.getElementById("desktopTonightBtn");
-  const tabListBtn = document.getElementById("tabListBtn");
-  const tabMapBtn = document.getElementById("tabMapBtn");
-
-  // Toast helper
   let toastTimer = null;
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -219,36 +249,54 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.hidden = true;
-    }, 2600);
+    }, 2500);
+  }
+
+  // ==================== POPOVERS ====================
+  const popovers = [
+    { trigger: dayTrigger, panel: dayPopover },
+    { trigger: closeTrigger, panel: closePopover },
+    { trigger: driveTrigger, panel: drivePopover }
+  ];
+
+  function closeAllPopovers() {
+    popovers.forEach(({ trigger, panel }) => {
+      panel.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function togglePopover(targetTrigger, targetPanel) {
+    const isOpen = !targetPanel.hidden;
+    closeAllPopovers();
+    if (!isOpen) {
+      targetPanel.hidden = false;
+      targetTrigger.setAttribute("aria-expanded", "true");
+    }
   }
 
   // ==================== URL DEEP-LINKING ====================
   function hydrateFromUrl() {
     const params = new URLSearchParams(window.location.search);
+    const region = params.get("region");
+    if (region && ["All", "Eastside", "Seattle"].includes(region)) state.region = region;
 
     const type = params.get("type");
-    if (type && Object.prototype.hasOwnProperty.call(TYPE_LABELS, type)) {
-      state.placeType = type;
-    }
+    if (type && Object.prototype.hasOwnProperty.call(TYPE_LABELS, type)) state.placeType = type;
 
     const day = params.get("day");
     if (day && DAYS.includes(day)) state.day = day;
 
     const until = Number(params.get("until"));
-    if (Object.prototype.hasOwnProperty.call(CLOSE_LABELS, until)) {
-      state.minClose = until;
-    }
+    if (Object.prototype.hasOwnProperty.call(CLOSE_LABELS, until)) state.minClose = until;
+
+    const drive = Number(params.get("drive"));
+    if ([15, 20, 25, 30].includes(drive)) state.maxDrive = drive;
 
     if (params.get("shows") === "1" || params.get("live") === "1") state.onlyLive = true;
 
-    const region = params.get("region");
-    if (region && ["All", "Eastside", "Seattle"].includes(region)) state.region = region;
-
-    const drive = Number(params.get("drive"));
-    if (drive >= 15 && drive <= 30) state.maxDrive = drive;
-
     const sort = params.get("sort");
-    if (sort && ["drive", "rating", "reviews"].includes(sort)) state.sort = sort;
+    if (sort && ["drive", "rating", "close", "reviews"].includes(sort)) state.sort = sort;
 
     const q = params.get("q");
     if (q) state.search = q;
@@ -272,15 +320,15 @@
   function buildShareUrl(overrideVenueId) {
     const url = new URL(window.location.href);
     const params = new URLSearchParams();
-
     const venueId = overrideVenueId !== undefined ? overrideVenueId : (state.drawerOpen ? state.selectedId : null);
+
     if (venueId) params.set("venue", String(venueId));
+    if (state.region !== "All") params.set("region", state.region);
     if (state.placeType !== "All") params.set("type", state.placeType);
     if (state.day !== "All") params.set("day", state.day);
     if (state.minClose > 0) params.set("until", String(state.minClose));
-    if (state.onlyLive) params.set("shows", "1");
-    if (state.region !== "All") params.set("region", state.region);
     if (state.maxDrive !== 30) params.set("drive", String(state.maxDrive));
+    if (state.onlyLive) params.set("shows", "1");
     if (state.sort !== "drive") params.set("sort", state.sort);
     if (state.search.trim()) params.set("q", state.search.trim());
     if (state.picksOnly && state.picks.size > 0) {
@@ -296,22 +344,22 @@
 
   function syncUrl() {
     try {
-      const nextUrl = buildShareUrl();
-      window.history.replaceState(null, "", nextUrl);
-    } catch (_) {
-      // Ignore when opened via restrictive origins
-    }
+      window.history.replaceState(null, "", buildShareUrl());
+    } catch (_) {}
   }
 
   async function shareLink(overrideVenueId) {
     const shareUrl = buildShareUrl(overrideVenueId);
-    const venue = overrideVenueId ? VENUES.find(v => v.id === overrideVenueId) : (state.selectedId ? VENUES.find(v => v.id === state.selectedId) : null);
-    const title = venue
-      ? `${venue.name} · Date-Night Map`
-      : "Date-Night Map · Lake Hills, Bellevue & Seattle";
+    const venue = overrideVenueId
+      ? VENUES.find(v => v.id === overrideVenueId)
+      : state.drawerOpen && state.selectedId
+      ? VENUES.find(v => v.id === state.selectedId)
+      : null;
+
+    const title = venue ? `${venue.name} · Date-Night Map` : "Date-Night Map · Lake Hills, Bellevue & Seattle";
     const text = venue
-      ? `${venue.name} (${venue.city}) — ${venue.drive_min} min drive, ★${venue.rating}. Check hours, tips & directions:`
-      : "Interactive map of 22 Bellevue & Seattle date-night spots (live music, cabaret, cinemas, speakeasies & games):";
+      ? `${venue.name} (${venue.city}) — ${venue.drive_min} min drive, ★${venue.rating}. Hours, parking & directions:`
+      : "22 Bellevue & Seattle date-night spots — live music, cabaret, cinemas, speakeasies & games:";
 
     if (navigator.share) {
       try {
@@ -338,17 +386,15 @@
     }
   }
 
-  // ==================== LEAFLET MAP (ZERO API KEY + AUTO FAILOVER) ====================
+  // ==================== MAP & SMART PIN SEPARATION ====================
   let map = null;
   let activeTileLayer = null;
   let routeLine = null;
-  const markers = {};
+  let markers = {};
 
   function setTileLayer(styleKey) {
     if (!map) return;
-    if (activeTileLayer) {
-      map.removeLayer(activeTileLayer);
-    }
+    if (activeTileLayer) map.removeLayer(activeTileLayer);
     const cfg = TILE_LAYERS[styleKey] || TILE_LAYERS.dark;
     let errorCount = 0;
     let failedOver = false;
@@ -376,53 +422,44 @@
   }
 
   function updateThemeButton() {
-    if (state.mapStyle === "dark") {
-      themeToggleBtn.textContent = "Street Map";
-    } else {
-      themeToggleBtn.textContent = "Dark Map";
-    }
+    themeToggleBtn.textContent = state.mapStyle === "dark" ? "Street Map" : "Dark Map";
   }
 
   function initMap() {
-    if (typeof L === "undefined") {
-      document.getElementById("map").innerHTML =
-        '<div style="padding:32px;text-align:center;color:#94a3b8;">Map library could not load. Please refresh the page.</div>';
-      return;
-    }
-
-    map = L.map("map", {
-      zoomControl: true,
-      tapTolerance: 20
-    }).setView([47.61, -122.21], 11);
-
+    if (typeof L === "undefined") return;
+    map = L.map("map", { zoomControl: true, tapTolerance: 20 }).setView([47.61, -122.21], 11);
     setTileLayer(state.mapStyle);
     updateThemeButton();
 
     const homeIcon = L.divIcon({
       className: "",
-      html: `<div class="home-pin" title="Home: ${escapeHtml(HOME.address)}">&#8962;</div>`,
-      iconSize: [36, 36],
-      iconAnchor: [18, 18]
+      html: `<div class="home-pin" title="${escapeHtml(HOME.address)}">&#8962;</div>`,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
     });
 
     L.marker([HOME.lat, HOME.lng], { icon: homeIcon, zIndexOffset: 500 })
       .addTo(map)
-      .bindPopup(`<strong>Home</strong><br/>${escapeHtml(HOME.address)}`);
+      .bindPopup(`<strong>Start</strong><br/>${escapeHtml(HOME.address)}`);
 
     L.circle([HOME.lat, HOME.lng], {
       radius: 21500,
       color: "#f59e0b",
-      weight: 1.5,
+      weight: 1.25,
       dashArray: "6 8",
       fillColor: "#f59e0b",
-      fillOpacity: 0.035,
+      fillOpacity: 0.03,
       interactive: false
     }).addTo(map);
 
     map.on("click", () => {
-      if (isMobileViewport()) {
-        hideMobilePeek();
-      }
+      closeAllPopovers();
+      if (isMobileViewport()) hideMobilePeek();
+    });
+
+    // Re-compute gentle spiderfy offsets on zoom so clustered pins separate cleanly at every zoom level
+    map.on("zoomend", () => {
+      renderMapMarkers(getFilteredVenues());
     });
   }
 
@@ -433,8 +470,109 @@
     return L.divIcon({
       className: "",
       html: `<div class="custom-pin${typeClass}${activeClass}${savedClass}">${venue.id}</div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 15]
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+  }
+
+  /**
+   * Computes non-overlapping display coordinates for pins that collide in screen space
+   * (e.g., 4 Lincoln Square Bellevue venues or dense Pike Place / Belltown spots).
+   * At zoom >= 16 pins return to exact rooftop coordinates.
+   */
+  function computeSeparatedLatLngs(venuesList) {
+    const coords = new Map();
+    if (!map) {
+      venuesList.forEach(v => coords.set(v.id, [v.lat, v.lng]));
+      return coords;
+    }
+
+    const zoom = map.getZoom();
+    if (zoom >= 16) {
+      venuesList.forEach(v => coords.set(v.id, [v.lat, v.lng]));
+      return coords;
+    }
+
+    const projected = venuesList.map(v => ({
+      v,
+      pt: map.project([v.lat, v.lng], zoom)
+    }));
+
+    const visited = new Set();
+    const THRESHOLD_PX = 24;
+
+    for (let i = 0; i < projected.length; i++) {
+      if (visited.has(i)) continue;
+      const cluster = [i];
+      visited.add(i);
+
+      for (let c = 0; c < cluster.length; c++) {
+        const base = projected[cluster[c]];
+        for (let j = 0; j < projected.length; j++) {
+          if (visited.has(j)) continue;
+          const dx = base.pt.x - projected[j].pt.x;
+          const dy = base.pt.y - projected[j].pt.y;
+          if (Math.hypot(dx, dy) < THRESHOLD_PX) {
+            visited.add(j);
+            cluster.push(j);
+          }
+        }
+      }
+
+      if (cluster.length === 1) {
+        const item = projected[cluster[0]].v;
+        coords.set(item.id, [item.lat, item.lng]);
+      } else {
+        const cx = cluster.reduce((sum, idx) => sum + projected[idx].pt.x, 0) / cluster.length;
+        const cy = cluster.reduce((sum, idx) => sum + projected[idx].pt.y, 0) / cluster.length;
+        const radius = Math.min(20 + cluster.length * 4, 38);
+        cluster.forEach((idx, k) => {
+          const angle = (2 * Math.PI * k) / cluster.length - Math.PI / 2;
+          const nx = cx + Math.cos(angle) * radius;
+          const ny = cy + Math.sin(angle) * radius;
+          const ll = map.unproject(L.point(nx, ny), zoom);
+          coords.set(projected[idx].v.id, [ll.lat, ll.lng]);
+        });
+      }
+    }
+
+    return coords;
+  }
+
+  function renderMapMarkers(filtered) {
+    if (!map) return;
+    Object.values(markers).forEach(m => map.removeLayer(m));
+    markers = {};
+
+    const separated = computeSeparatedLatLngs(filtered);
+
+    filtered.forEach(v => {
+      const isActive = state.selectedId === v.id;
+      const pos = separated.get(v.id) || [v.lat, v.lng];
+      const marker = L.marker(pos, {
+        icon: createPinIcon(v, isActive),
+        zIndexOffset: isActive ? 450 : 100
+      }).addTo(map);
+
+      marker.bindTooltip(`${v.id}. ${v.short_name} · ${v.drive_min} min`, {
+        direction: "top",
+        offset: [0, -14],
+        className: "custom-tooltip"
+      });
+
+      marker.on("click", () => {
+        if (isMobileViewport()) {
+          state.selectedId = v.id;
+          updateRouteLine(v);
+          map.panTo([v.lat, v.lng], { animate: true });
+          renderMapMarkers(getFilteredVenues());
+          showMobilePeek(v);
+        } else {
+          openDrawer(v);
+        }
+      });
+
+      markers[v.id] = marker;
     });
   }
 
@@ -452,96 +590,119 @@
       ],
       {
         color: "#10b981",
-        weight: 2.5,
-        opacity: 0.75,
+        weight: 2.25,
+        opacity: 0.72,
         dashArray: "6 8",
         interactive: false
       }
     ).addTo(map);
   }
 
-  function fitVisibleBounds(animate) {
+  /**
+   * Smart viewport framing:
+   * - When a specific region (e.g. Seattle or Eastside) or narrow filter is active,
+   *   frame ONLY the matching venues so Seattle actually zooms cleanly into Seattle!
+   * - When viewing All regions unfiltered (or explicitly clicking Fit View), include Lake Hills Home.
+   */
+  function fitVisibleBounds(animate, includeHomeOverride) {
     if (!map) return;
     const filtered = getFilteredVenues();
-    const pts = [[HOME.lat, HOME.lng], ...filtered.map(v => [v.lat, v.lng])];
-    if (pts.length > 1) {
+    if (filtered.length === 0) {
+      map.setView([HOME.lat, HOME.lng], 12, { animate: animate !== false });
+      return;
+    }
+
+    const shouldIncludeHome =
+      includeHomeOverride !== undefined
+        ? includeHomeOverride
+        : state.region === "All" && filtered.length > 6;
+
+    const pts = filtered.map(v => [v.lat, v.lng]);
+    if (shouldIncludeHome) pts.push([HOME.lat, HOME.lng]);
+
+    if (pts.length === 1) {
+      map.setView(pts[0], 14, { animate: animate !== false });
+    } else {
       map.fitBounds(pts, {
-        padding: isMobileViewport() ? [36, 36] : [50, 50],
+        padding: isMobileViewport() ? [38, 38] : [54, 54],
+        maxZoom: 14,
         animate: animate !== false
       });
-    } else {
-      map.setView([HOME.lat, HOME.lng], 12, { animate: animate !== false });
     }
   }
 
   // ==================== FILTERING & SORTING ====================
-  function hasActiveFilters() {
-    return (
-      state.search.trim() !== "" ||
-      state.placeType !== "All" ||
-      state.day !== "All" ||
-      state.minClose > 0 ||
-      state.region !== "All" ||
-      state.maxDrive !== 30 ||
-      state.picksOnly ||
-      state.onlyLive
-    );
+  function getActiveFilterCount() {
+    let n = 0;
+    if (state.region !== "All") n++;
+    if (state.placeType !== "All") n++;
+    if (state.day !== "All") n++;
+    if (state.minClose > 0) n++;
+    if (state.maxDrive !== 30) n++;
+    if (state.onlyLive) n++;
+    if (state.picksOnly) n++;
+    if (state.search.trim()) n++;
+    return n;
+  }
+
+  function venueMatchesBaseFilters(v, ignoreRegion) {
+    if (!ignoreRegion && state.region !== "All" && v.region !== state.region) return false;
+    if (state.placeType !== "All" && v.place_type !== state.placeType) return false;
+    if (v.drive_min > state.maxDrive) return false;
+    if (state.picksOnly && !state.picks.has(v.id)) return false;
+
+    if (state.day !== "All") {
+      if (v.schedule[state.day].status === "closed") return false;
+      if (state.onlyLive && v.schedule[state.day].status !== "live") return false;
+    } else if (state.onlyLive) {
+      const hasAnyLive = WEEK_DAYS.some(d => v.schedule[d].status === "live");
+      if (!hasAnyLive) return false;
+    }
+
+    if (state.minClose > 0) {
+      const ch = v.close_hours || {};
+      if (state.day !== "All") {
+        const dayClose = ch[state.day];
+        if (dayClose == null || dayClose < state.minClose) return false;
+      } else {
+        if (getMaxCloseHour(v) < state.minClose) return false;
+      }
+    }
+
+    if (state.search.trim()) {
+      const q = state.search.trim().toLowerCase();
+      const hay = [
+        v.name,
+        v.city,
+        v.region,
+        v.category,
+        v.place_type_label,
+        v.summary,
+        v.parking_and_transit,
+        v.food_and_drink,
+        v.insider_tip,
+        ...(v.genres || []),
+        ...(v.vibe_tags || [])
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+
+    return true;
   }
 
   function getFilteredVenues() {
-    const filtered = VENUES.filter(v => {
-      if (state.placeType !== "All" && v.place_type !== state.placeType) return false;
-      if (state.region !== "All" && v.region !== state.region) return false;
-      if (v.drive_min > state.maxDrive) return false;
-      if (state.picksOnly && !state.picks.has(v.id)) return false;
-
-      if (state.day !== "All") {
-        // Hide spots closed on the selected day
-        if (v.schedule[state.day].status === "closed") return false;
-        if (state.onlyLive && v.schedule[state.day].status !== "live") return false;
-      } else if (state.onlyLive) {
-        // On All Days, require at least one live music / live show night per week
-        const hasAnyLive = WEEK_DAYS.some(d => v.schedule[d].status === "live");
-        if (!hasAnyLive) return false;
-      }
-
-      if (state.minClose > 0) {
-        const ch = v.close_hours || {};
-        if (state.day !== "All") {
-          const dayClose = ch[state.day];
-          if (dayClose == null || dayClose < state.minClose) return false;
-        } else {
-          const openHours = Object.values(ch).filter(h => h != null);
-          const maxClose = openHours.length ? Math.max(...openHours) : 0;
-          if (maxClose < state.minClose) return false;
-        }
-      }
-
-      if (state.search.trim()) {
-        const q = state.search.trim().toLowerCase();
-        const hay = [
-          v.name,
-          v.city,
-          v.region,
-          v.category,
-          v.place_type_label,
-          v.summary,
-          v.parking_and_transit,
-          v.food_and_drink,
-          v.insider_tip,
-          ...(v.genres || []),
-          ...(v.vibe_tags || [])
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    const filtered = VENUES.filter(v => venueMatchesBaseFilters(v, false));
 
     filtered.sort((a, b) => {
       if (state.sort === "rating") {
         return b.rating - a.rating || b.reviews - a.reviews || a.drive_min - b.drive_min;
+      }
+      if (state.sort === "close") {
+        const ca = getRelevantCloseHour(a) || 0;
+        const cb = getRelevantCloseHour(b) || 0;
+        return cb - ca || a.drive_min - b.drive_min;
       }
       if (state.sort === "reviews") {
         return b.reviews - a.reviews || b.rating - a.rating;
@@ -552,7 +713,27 @@
     return filtered;
   }
 
-  // ==================== PICKS / SHORTLIST ====================
+  /**
+   * Ensure stale selection / drawer / route line never stay open after a filter hides that venue.
+   */
+  function reconcileSelectionWithFiltered(filtered) {
+    if (!state.selectedId) return;
+    const stillVisible = filtered.some(v => v.id === state.selectedId);
+    if (!stillVisible) {
+      state.selectedId = null;
+      updateRouteLine(null);
+      hideMobilePeek();
+      if (state.drawerOpen) {
+        state.drawerOpen = false;
+        detailDrawer.classList.remove("open");
+        detailDrawer.setAttribute("aria-hidden", "true");
+        drawerBackdrop.hidden = true;
+        updateShellModalClasses();
+      }
+    }
+  }
+
+  // ==================== PICKS ====================
   function togglePick(venueId) {
     const v = VENUES.find(item => item.id === venueId);
     if (!v) return;
@@ -564,13 +745,9 @@
       showToast(`Saved ${v.short_name} to Picks`);
     }
     saveStoredPicks(state.picks);
-    if (state.picks.size === 0 && state.picksOnly) {
-      state.picksOnly = false;
-    }
+    if (state.picks.size === 0 && state.picksOnly) state.picksOnly = false;
     renderApp();
-    if (state.drawerOpen && state.selectedId === venueId) {
-      updateDrawerHeart(venueId);
-    }
+    if (state.drawerOpen && state.selectedId === venueId) updateDrawerHeart(venueId);
     syncUrl();
   }
 
@@ -581,50 +758,56 @@
     drawerHeartBtn.setAttribute("aria-label", saved ? "Remove from Picks" : "Save to Picks");
   }
 
-  // ==================== MOBILE PEEK & VIEW SWITCHING ====================
+  // ==================== MOBILE VIEWS & SHEETS ====================
+  function updateShellModalClasses() {
+    appShell.classList.toggle("sheet-open", state.drawerOpen || state.filterSheetOpen);
+    appShell.classList.toggle("peek-open", !mapPeekCard.hidden);
+  }
+
   function showMobilePeek(venue) {
     if (!isMobileViewport()) return;
+    const closeText = getCardCloseLabel(venue);
     const focusDay = state.day !== "All" ? state.day : TODAY_DAY;
     const dayInfo = venue.schedule[focusDay];
-    const badgeLabel = state.day !== "All" ? `${focusDay}` : `Today (${focusDay})`;
 
     mapPeekCard.innerHTML = `
       <div class="peek-top">
         <div>
           <div class="peek-title">${venue.id}. ${escapeHtml(venue.name)}</div>
-          <div class="peek-meta">${escapeHtml(venue.city)} &bull; <strong style="color:#34d399;">${venue.drive_min} min</strong> &bull; &#9733; ${venue.rating} (${venue.reviews.toLocaleString()}) &bull; ${escapeHtml(venue.price)}</div>
+          <div class="peek-meta">${escapeHtml(venue.place_type_label)} &middot; ${escapeHtml(venue.city)} &middot; <strong style="color:#34d399;">${venue.drive_min} min</strong> &middot; &#9733; ${venue.rating}</div>
         </div>
-        <button type="button" class="peek-close" id="peekCloseBtn" aria-label="Dismiss">&times;</button>
+        <button type="button" class="icon-btn" id="peekCloseBtn" aria-label="Dismiss">&times;</button>
       </div>
-      <div class="day-banner ${dayInfo.status}" style="margin:0;">
-        <strong>${escapeHtml(badgeLabel)}: ${escapeHtml(dayInfo.label)}</strong> &mdash; ${escapeHtml(dayInfo.detail)}
+      <div style="font-size:12.2px; color:#cbd5e1;">
+        ${dayInfo.status === "live" ? `<span class="live-tag">${escapeHtml(dayInfo.label)}</span> ` : ""}
+        ${escapeHtml(closeText)}${dayInfo.detail ? ` &mdash; ${escapeHtml(dayInfo.detail)}` : ""}
       </div>
       <div class="peek-actions">
-        <button type="button" class="action-btn primary" id="peekOpenDrawerBtn">Full Details &amp; Schedule</button>
-        <a class="action-btn" href="${venue.directions_url}" target="_blank" rel="noopener noreferrer">Directions</a>
+        <button type="button" class="primary-btn" id="peekOpenDrawerBtn">Details &amp; Hours</button>
+        <a class="ghost-btn" href="${venue.directions_url}" target="_blank" rel="noopener noreferrer">Directions</a>
       </div>
     `;
     mapPeekCard.hidden = false;
+    updateShellModalClasses();
 
     document.getElementById("peekCloseBtn").addEventListener("click", hideMobilePeek);
-    document.getElementById("peekOpenDrawerBtn").addEventListener("click", () => {
-      openDrawer(venue);
-    });
+    document.getElementById("peekOpenDrawerBtn").addEventListener("click", () => openDrawer(venue));
   }
 
   function hideMobilePeek() {
     mapPeekCard.hidden = true;
+    updateShellModalClasses();
   }
 
   function setMobileView(view) {
     state.mobileView = view;
     appShell.setAttribute("data-mobile-view", view);
-    tabListBtn.classList.toggle("active", view === "list");
-    tabListBtn.setAttribute("aria-selected", String(view === "list"));
-    tabMapBtn.classList.toggle("active", view === "map");
-    tabMapBtn.setAttribute("aria-selected", String(view === "map"));
+    const isMap = view === "map";
+    fabIconMap.hidden = isMap;
+    fabIconList.hidden = !isMap;
+    fabLabel.textContent = isMap ? "List" : "Map";
 
-    if (view === "map" && map) {
+    if (isMap && map) {
       setTimeout(() => {
         map.invalidateSize();
         if (state.selectedId) {
@@ -632,45 +815,56 @@
           if (v) {
             map.setView([v.lat, v.lng], 13, { animate: true });
             showMobilePeek(v);
+            return;
           }
-        } else {
-          fitVisibleBounds(false);
         }
+        fitVisibleBounds(false);
       }, 60);
+    } else {
+      hideMobilePeek();
     }
   }
 
-  function syncMobileTopbarHeight() {
-    const bar = document.querySelector(".mobile-topbar");
-    if (bar && bar.offsetHeight > 0) {
-      document.documentElement.style.setProperty("--mobile-topbar-h", `${bar.offsetHeight}px`);
-    }
+  function openFilterSheet() {
+    state.filterSheetOpen = true;
+    filterSheet.classList.add("open");
+    filterSheet.setAttribute("aria-hidden", "false");
+    filterBackdrop.hidden = false;
+    mobileFiltersBtn.setAttribute("aria-expanded", "true");
+    updateShellModalClasses();
   }
 
-  function setMobileFiltersOpen(open) {
-    syncMobileTopbarHeight();
-    state.mobileFiltersOpen = open;
-    filtersPanel.classList.toggle("mobile-open", open);
-    sidebar.classList.toggle("filters-showing", open);
-    mobileFilterToggle.setAttribute("aria-expanded", String(open));
+  function closeFilterSheet() {
+    state.filterSheetOpen = false;
+    filterSheet.classList.remove("open");
+    filterSheet.setAttribute("aria-hidden", "true");
+    filterBackdrop.hidden = true;
+    mobileFiltersBtn.setAttribute("aria-expanded", "false");
+    updateShellModalClasses();
   }
 
   // ==================== DETAIL DRAWER ====================
   function openDrawer(venue, options) {
     const opts = options || {};
+    closeAllPopovers();
     state.selectedId = venue.id;
     state.drawerOpen = true;
     hideMobilePeek();
 
-    drawerCategory.textContent = `${venue.place_type_label} · ${venue.category} · ${venue.city}`;
+    drawerEyebrow.innerHTML = `<span class="dot dot-${escapeHtml(venue.place_type)}"></span><span>${escapeHtml(venue.place_type_label)} &middot; ${escapeHtml(venue.city)}</span>`;
     drawerTitle.textContent = venue.name;
-    const closePillText = getVenueCloseSummary(venue);
+
+    const closeLabel = getCardCloseLabel(venue);
     drawerSub.innerHTML = `
-      <span class="meta-pill gold">&#9733; ${venue.rating} (${venue.reviews.toLocaleString()})</span>
-      <span class="meta-pill green">${venue.drive_min} min (${venue.distance_mi} mi)</span>
-      <span class="meta-pill">${escapeHtml(venue.price)}</span>
-      <span class="meta-pill">${escapeHtml(venue.age_policy)}</span>
-      ${closePillText ? `<span class="meta-pill" style="color:#bae6fd;">${escapeHtml(closePillText)}</span>` : ""}
+      <span style="color:#fbbf24;font-weight:700;">&#9733; ${venue.rating}</span>
+      <span>(${venue.reviews.toLocaleString()})</span>
+      <span>&middot;</span>
+      <span style="color:#34d399;font-weight:700;">${venue.drive_min} min</span>
+      <span>&middot;</span>
+      <span>${escapeHtml(venue.price)}</span>
+      <span>&middot;</span>
+      <span>${escapeHtml(venue.age_policy)}</span>
+      ${closeLabel ? `<span>&middot;</span><span style="color:#bae6fd;">${escapeHtml(closeLabel)}</span>` : ""}
     `;
     updateDrawerHeart(venue.id);
 
@@ -678,101 +872,102 @@
       const item = venue.schedule[day];
       const hours = venue.hours[day];
       const isHighlight = state.day === day || (state.day === "All" && day === TODAY_DAY);
-      const todayHtml = day === TODAY_DAY ? '<span class="today-badge">Today</span>' : "";
+      const todayHtml = day === TODAY_DAY ? '<span class="today-tag">Today</span>' : "";
       return `
         <tr class="${isHighlight ? "row-highlight" : ""}">
-          <td class="schedule-day">${day}${todayHtml}</td>
+          <td class="sched-day">${day}${todayHtml}</td>
           <td>
-            <span class="status-pill ${item.status}">${escapeHtml(item.label)}</span>
-            <div class="schedule-detail-text">${escapeHtml(item.detail)}</div>
-            <div class="schedule-hours-text">Hours: ${escapeHtml(hours)}</div>
+            <span class="sched-status ${item.status}">${escapeHtml(item.label)}</span>
+            <div class="sched-detail">${escapeHtml(item.detail)}</div>
+            <div class="sched-hours">${escapeHtml(hours)}</div>
           </td>
         </tr>
       `;
     }).join("");
 
-    const reservationBtnHtml = venue.reservations_url
-      ? `<a class="action-btn" href="${venue.reservations_url}" target="_blank" rel="noopener noreferrer">${escapeHtml(venue.reservations_label)}</a>`
-      : `<a class="action-btn" href="${venue.website}" target="_blank" rel="noopener noreferrer">Official Website</a>`;
-
-    const genresHtml = venue.genres
-      .map(g => `<span class="genre-chip">${escapeHtml(g)}</span>`)
-      .join("");
+    const secondaryActionHref = venue.reservations_url || venue.calendar_url || venue.website;
+    const secondaryActionLabel = venue.reservations_url ? venue.reservations_label : "Official Site";
 
     drawerBody.innerHTML = `
-      <div class="action-grid">
-        <a class="action-btn emerald" href="${venue.calendar_url}" target="_blank" rel="noopener noreferrer">
-          ${ICONS.music} Music Calendar
-        </a>
-        ${reservationBtnHtml}
-        <a class="action-btn" href="tel:${escapeHtml(venue.phone_tel)}">
-          ${ICONS.phone} ${escapeHtml(venue.phone)}
-        </a>
-        <a class="action-btn" href="${venue.website}" target="_blank" rel="noopener noreferrer">
-          Website ${ICONS.ext}
-        </a>
+      <div class="quick-links-row">
+        <a class="link-pill" href="${venue.calendar_url}" target="_blank" rel="noopener noreferrer">${ICONS.music} Calendar</a>
+        <a class="link-pill" href="tel:${escapeHtml(venue.phone_tel)}">${ICONS.phone} ${escapeHtml(venue.phone)}</a>
+        <a class="link-pill" href="${venue.website}" target="_blank" rel="noopener noreferrer">Website ${ICONS.ext}</a>
+        <button type="button" class="link-pill mobile-map-jump" id="jumpToMapBtn">${ICONS.pin} Show on Map</button>
       </div>
 
-      <button type="button" class="action-btn mobile-map-jump-btn" id="jumpToMapBtn">
-        ${ICONS.pin} Show Pin on Map
-      </button>
-
-      <div class="insider-tip-box">
-        <div class="insider-tip-label">Date-Night Insider Tip</div>
-        <div class="insider-tip-text">${escapeHtml(venue.insider_tip)}</div>
+      <div class="tip-callout">
+        <div class="tip-label">Insider Tip</div>
+        <div class="tip-text">${escapeHtml(venue.insider_tip)}</div>
       </div>
 
       <div>
-        <div class="drawer-section-title">Vibe &amp; What People Say</div>
-        <p style="color:#e5e7eb;">${escapeHtml(venue.summary)}</p>
-        <div class="genre-chips">${genresHtml}</div>
+        <div class="section-heading">The Vibe</div>
+        <p class="vibe-copy">${escapeHtml(venue.summary)}</p>
+        <div class="genre-line">${venue.genres.map(escapeHtml).join(" &middot; ")}</div>
       </div>
 
       <div>
-        <div class="drawer-section-title">Good to Know</div>
-        <div class="info-cards">
-          <div class="info-card">
-            <div class="info-card-heading">${ICONS.parking} Parking &amp; Getting There</div>
-            <div class="info-card-body">${escapeHtml(venue.parking_and_transit)}</div>
+        <div class="section-heading">Plan Your Night</div>
+        <div class="facts-list">
+          <div class="fact-item">
+            ${ICONS.parking}
+            <div>
+              <div class="fact-title">Parking &amp; Transit</div>
+              <div class="fact-text">${escapeHtml(venue.parking_and_transit)}</div>
+            </div>
           </div>
-          <div class="info-card">
-            <div class="info-card-heading">${ICONS.ticket} Cover, Minimums &amp; Seating</div>
-            <div class="info-card-body">${escapeHtml(venue.cover_and_min)}</div>
+          <div class="fact-item">
+            ${ICONS.ticket}
+            <div>
+              <div class="fact-title">Cover, Reservations &amp; Seating</div>
+              <div class="fact-text">${escapeHtml(venue.cover_and_min)}</div>
+            </div>
           </div>
-          <div class="info-card">
-            <div class="info-card-heading">${ICONS.cocktail} Drinks, Food &amp; Happy Hour</div>
-            <div class="info-card-body"><strong>${escapeHtml(venue.happy_hour)}.</strong> ${escapeHtml(venue.food_and_drink)}</div>
+          <div class="fact-item">
+            ${ICONS.cocktail}
+            <div>
+              <div class="fact-title">Drinks, Food &amp; Happy Hour</div>
+              <div class="fact-text"><strong>${escapeHtml(venue.happy_hour)}.</strong> ${escapeHtml(venue.food_and_drink)}</div>
+            </div>
+          </div>
+          <div class="fact-item">
+            ${ICONS.address}
+            <div class="address-inline">
+              <div>
+                <div class="fact-title">Address</div>
+                <div class="fact-text">${escapeHtml(venue.address)}</div>
+              </div>
+              <button type="button" class="copy-mini" id="copyAddressBtn">Copy</button>
+            </div>
           </div>
         </div>
       </div>
 
       <div>
-        <div class="drawer-section-title">Weekly Live Music &amp; Hours</div>
+        <div class="section-heading">Weekly Hours &amp; Schedule</div>
         <table class="schedule-table">${scheduleRows}</table>
       </div>
 
-      <div class="directions-box">
-        <div class="drawer-section-title">Directions &amp; Address</div>
-        <div class="address-row">
-          <span>${escapeHtml(venue.address)}</span>
-          <button type="button" class="copy-mini-btn" id="copyAddressBtn">Copy</button>
-        </div>
-        <a class="action-btn primary" href="${venue.directions_url}" target="_blank" rel="noopener noreferrer">
-          Directions from Lake Hills (${venue.drive_min} min · ${venue.distance_mi} mi)
-        </a>
-        <div class="directions-subrow">
-          <a class="action-btn" href="${venue.directions_from_here_url}" target="_blank" rel="noopener noreferrer">From My Location</a>
-          <a class="action-btn" href="${venue.apple_maps_url}" target="_blank" rel="noopener noreferrer">Open in Apple Maps</a>
-        </div>
-      </div>
+      <div class="verified-note">Verified ${escapeHtml(LAST_VERIFIED)} &middot; Check official calendar before heading out</div>
+    `;
 
-      <div class="verified-note">Details &amp; links verified ${escapeHtml(LAST_VERIFIED)} &middot; Check music calendar before heading out</div>
+    drawerFooter.innerHTML = `
+      <div class="footer-primary-row">
+        <a class="primary-btn" href="${venue.directions_url}" target="_blank" rel="noopener noreferrer">Directions (${venue.drive_min} min)</a>
+        <a class="ghost-btn" href="${secondaryActionHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(secondaryActionLabel)}</a>
+      </div>
+      <div class="footer-alt-links">
+        <a href="${venue.directions_from_here_url}" target="_blank" rel="noopener noreferrer">From My Location</a>
+        <a href="${venue.apple_maps_url}" target="_blank" rel="noopener noreferrer">Open in Apple Maps</a>
+      </div>
     `;
 
     detailDrawer.classList.add("open");
     detailDrawer.setAttribute("aria-hidden", "false");
     drawerBackdrop.hidden = false;
     drawerBody.scrollTop = 0;
+    updateShellModalClasses();
 
     document.getElementById("copyAddressBtn").addEventListener("click", async () => {
       try {
@@ -794,7 +989,6 @@
     updateRouteLine(venue);
     if (map && !opts.skipPan) {
       const targetZoom = Math.max(map.getZoom(), 13);
-      // Slight horizontal offset on desktop so pin isn't hidden under the open left drawer
       if (!isMobileViewport()) {
         const pt = map.project([venue.lat, venue.lng], targetZoom);
         pt.x -= 175;
@@ -819,122 +1013,157 @@
     detailDrawer.classList.remove("open");
     detailDrawer.setAttribute("aria-hidden", "true");
     drawerBackdrop.hidden = true;
+    updateShellModalClasses();
     renderApp();
     syncUrl();
   }
 
   // ==================== RENDERING ====================
-  function renderDayPills() {
-    dayPillsEl.innerHTML = "";
-    DAYS.forEach(d => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className =
-        "day-pill" +
-        (state.day === d ? " active" : "") +
-        (d === TODAY_DAY ? " today" : "");
-      btn.textContent = d;
-      btn.title = d === TODAY_DAY ? `${d} (Today)` : d;
-      btn.addEventListener("click", () => {
-        state.day = d;
-        renderDayPills();
-        renderApp();
-        syncUrl();
+  function renderDayGrids() {
+    [desktopDayGrid, mobileDayGrid].forEach(container => {
+      container.innerHTML = "";
+      DAYS.forEach(d => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn" + (state.day === d ? " active" : "") + (d === TODAY_DAY ? " today" : "");
+        btn.textContent = d === "All" ? "Any" : d;
+        btn.title = d === TODAY_DAY ? `${d} (Today)` : d;
+        btn.addEventListener("click", () => {
+          state.day = d;
+          closeAllPopovers();
+          applyFilterChange(true);
+        });
+        container.appendChild(btn);
       });
-      dayPillsEl.appendChild(btn);
     });
 
-    const isTonightActive = state.day === TODAY_DAY;
-    selectedDayLabel.textContent =
-      state.day === "All"
-        ? "All Days"
-        : state.day === TODAY_DAY
-        ? `${state.day} (Today)`
-        : state.day;
-    mobileTonightLabel.textContent = `Tonight (${TODAY_DAY})`;
-    mobileTonightBtn.classList.toggle("active", isTonightActive);
-    desktopTonightBtn.textContent = isTonightActive ? "Show All" : `Tonight (${TODAY_DAY})`;
+    const tonightLabel = `Tonight (${TODAY_DAY})`;
+    document.getElementById("popoverTonightBtn").textContent = state.day === TODAY_DAY ? "Any Day" : tonightLabel;
+    document.getElementById("sheetTonightBtn").textContent = state.day === TODAY_DAY ? "Any Day" : tonightLabel;
+    mobileTonightChip.textContent = tonightLabel;
+    mobileTonightChip.classList.toggle("active", state.day === TODAY_DAY);
   }
 
-  function renderFilterControlsState() {
-    searchInput.value = state.search;
+  function renderActiveChips() {
+    const chips = [];
+    if (state.region !== "All") chips.push({ label: state.region, clear: () => { state.region = "All"; } });
+    if (state.placeType !== "All") chips.push({ label: TYPE_LABELS[state.placeType], clear: () => { state.placeType = "All"; } });
+    if (state.day !== "All") chips.push({ label: state.day === TODAY_DAY ? `Tonight (${TODAY_DAY})` : state.day, clear: () => { state.day = "All"; } });
+    if (state.minClose > 0) chips.push({ label: `Open ${CLOSE_LABELS[state.minClose]}`, clear: () => { state.minClose = 0; } });
+    if (state.maxDrive < 30) chips.push({ label: `≤ ${state.maxDrive} min`, clear: () => { state.maxDrive = 30; } });
+    if (state.onlyLive) chips.push({ label: "Live Shows", clear: () => { state.onlyLive = false; } });
+    if (state.picksOnly) chips.push({ label: "♥ Picks", clear: () => { state.picksOnly = false; } });
+    if (state.search.trim()) chips.push({ label: `"${state.search.trim()}"`, clear: () => { state.search = ""; } });
+
+    activeChipsBar.innerHTML = "";
+    if (!chips.length) {
+      activeChipsBar.hidden = true;
+      return;
+    }
+
+    chips.forEach(c => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "active-chip";
+      btn.innerHTML = `<span>${escapeHtml(c.label)}</span><span aria-hidden="true">&times;</span>`;
+      btn.addEventListener("click", () => {
+        c.clear();
+        applyFilterChange(true);
+      });
+      activeChipsBar.appendChild(btn);
+    });
+    activeChipsBar.hidden = false;
+  }
+
+  function renderControlsState(filtered) {
+    if (searchInput.value !== state.search) searchInput.value = state.search;
+    if (mobileSearchInput.value !== state.search) mobileSearchInput.value = state.search;
     searchClearBtn.hidden = !state.search;
-    onlyLiveToggle.checked = state.onlyLive;
-    driveSlider.value = String(state.maxDrive);
-    driveValEl.textContent = `${state.maxDrive} min`;
-    sortSelect.value = state.sort;
+
+    // Live region counts respecting other active filters
+    const allBase = VENUES.filter(v => venueMatchesBaseFilters(v, true));
+    const eastCount = allBase.filter(v => v.region === "Eastside").length;
+    const seaCount = allBase.filter(v => v.region === "Seattle").length;
+    document.getElementById("regCountAll").textContent = String(allBase.length);
+    document.getElementById("regCountEastside").textContent = String(eastCount);
+    document.getElementById("regCountSeattle").textContent = String(seaCount);
+
+    document.querySelectorAll("[data-region]").forEach(btn => {
+      const r = btn.dataset.region;
+      btn.classList.toggle("active", r === state.region);
+      if (btn.classList.contains("sheet-pill")) {
+        const cnt = r === "All" ? allBase.length : r === "Eastside" ? eastCount : seaCount;
+        btn.textContent = `${r} (${cnt})`;
+      }
+    });
+
+    document.querySelectorAll("[data-mobile-region]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mobileRegion === state.region);
+    });
+
+    document.querySelectorAll("[data-type]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.type === state.placeType);
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.close) === state.minClose);
+    });
+
+    document.querySelectorAll("[data-drive]").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.drive) === state.maxDrive);
+    });
+
+    dayTriggerText.textContent = state.day === "All" ? "Any Day" : state.day === TODAY_DAY ? `Tonight (${TODAY_DAY})` : state.day;
+    dayTrigger.classList.toggle("active", state.day !== "All");
+
+    closeTriggerText.textContent = state.minClose === 0 ? "Closes: Any" : `Open ${CLOSE_LABELS[state.minClose]}`;
+    closeTrigger.classList.toggle("active", state.minClose > 0);
+
+    driveTriggerText.textContent = state.maxDrive === 30 ? "Drive: ≤ 30m" : `Drive: ≤ ${state.maxDrive}m`;
+    driveTrigger.classList.toggle("active", state.maxDrive < 30);
+
+    desktopShowsToggle.classList.toggle("active", state.onlyLive);
+    desktopShowsToggle.setAttribute("aria-pressed", String(state.onlyLive));
+    mobileShowsToggle.checked = state.onlyLive;
+
+    mobileLateChip.classList.toggle("active", state.minClose >= 24);
+
     picksCountEl.textContent = String(state.picks.size);
     picksOnlyBtn.classList.toggle("active", state.picksOnly);
     picksOnlyBtn.setAttribute("aria-pressed", String(state.picksOnly));
 
-    selectedTypeLabel.textContent = TYPE_LABELS[state.placeType] || "All Types";
-    document.querySelectorAll(".type-pill").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.type === state.placeType);
-    });
+    sortSelect.value = state.sort;
 
-    selectedCloseLabel.textContent = CLOSE_LABELS[state.minClose] || "Any Time";
-    document.querySelectorAll(".close-pill").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.close) === state.minClose);
-    });
+    const filterCount = getActiveFilterCount();
+    resetFiltersBtn.hidden = filterCount === 0;
+    mobileFilterCount.hidden = filterCount === 0;
+    mobileFilterCount.textContent = String(filterCount);
+    sheetApplyBtn.textContent = `Show ${filtered.length} ${filtered.length === 1 ? "place" : "places"}`;
 
-    document.querySelectorAll(".region-pill").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.region === state.region);
-    });
-
-    const active = hasActiveFilters();
-    resetFiltersBtn.hidden = !active;
-    mobileFilterDot.hidden = !active;
+    renderDayGrids();
+    renderActiveChips();
   }
 
   function renderApp() {
-    renderFilterControlsState();
     const filtered = getFilteredVenues();
+    reconcileSelectionWithFiltered(filtered);
+    renderControlsState(filtered);
 
-    resultsCountEl.textContent = `Showing ${filtered.length} of ${VENUES.length} spots`;
-    mobileListCount.textContent = String(filtered.length);
+    resultsCountEl.textContent =
+      filtered.length === VENUES.length
+        ? `${filtered.length} places`
+        : `${filtered.length} of ${VENUES.length} places`;
 
-    // Update markers on map
-    if (map) {
-      Object.values(markers).forEach(m => map.removeLayer(m));
-      Object.keys(markers).forEach(k => delete markers[k]);
+    renderMapMarkers(filtered);
 
-      filtered.forEach(v => {
-        const isActive = state.selectedId === v.id;
-        const marker = L.marker([v.lat, v.lng], {
-          icon: createPinIcon(v, isActive),
-          zIndexOffset: isActive ? 400 : 100
-        }).addTo(map);
-
-        marker.bindTooltip(`${v.id}. ${v.short_name} · ${v.drive_min} min`, {
-          direction: "top",
-          offset: [0, -16],
-          className: "custom-tooltip"
-        });
-
-        marker.on("click", () => {
-          if (isMobileViewport()) {
-            state.selectedId = v.id;
-            updateRouteLine(v);
-            map.panTo([v.lat, v.lng], { animate: true });
-            renderApp();
-            showMobilePeek(v);
-          } else {
-            openDrawer(v);
-          }
-        });
-
-        markers[v.id] = marker;
-      });
-    }
-
-    // Render venue list cards
     venueListEl.innerHTML = "";
     if (!filtered.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.innerHTML = `
-        <p>No lounges match your current filters. Try widening the drive time, switching days, or clearing your search.</p>
-        <button type="button" class="primary-btn" id="emptyResetBtn">Reset All Filters</button>
+        <h3>No spots match these filters</h3>
+        <p>Try switching regions, widening the closing time or drive distance, or clearing filters.</p>
+        <button type="button" class="primary-btn" id="emptyResetBtn">Clear all filters</button>
       `;
       venueListEl.appendChild(empty);
       document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
@@ -947,240 +1176,241 @@
       card.setAttribute("role", "listitem");
 
       const isSaved = state.picks.has(v.id);
-      const focusDay = state.day !== "All" ? state.day : null;
+      const closeLabel = getCardCloseLabel(v);
 
-      let dayBannerHtml = "";
-      if (focusDay) {
-        const dayInfo = v.schedule[focusDay];
-        dayBannerHtml = `<div class="day-banner ${dayInfo.status}"><strong>${focusDay}: ${escapeHtml(dayInfo.label)}</strong> &mdash; ${escapeHtml(dayInfo.detail)}</div>`;
+      let row3Html = "";
+      if (state.day !== "All") {
+        const dayInfo = v.schedule[state.day];
+        const tag = dayInfo.status === "live" ? `<span class="live-tag">${escapeHtml(dayInfo.label)}</span>` : "";
+        row3Html = `${tag}<span>${escapeHtml(dayInfo.detail)}</span>`;
+      } else {
+        const hasTodayLive = v.schedule[TODAY_DAY] && v.schedule[TODAY_DAY].status === "live";
+        const tag = hasTodayLive ? `<span class="live-tag">Live tonight</span>` : "";
+        const hook = (v.vibe_tags || []).slice(0, 2).join(" · ") || v.category;
+        row3Html = `${tag}<span>${escapeHtml(hook)}</span>`;
       }
 
-      const vibeHtml = (v.vibe_tags || [])
-        .map(tag => `<span class="vibe-tag">${escapeHtml(tag)}</span>`)
-        .join("");
-
-      const miniGridHtml = WEEK_DAYS.map(d => {
-        const st = v.schedule[d].status;
-        const icon = st === "live" ? " &#9834;" : "";
-        const hi = d === state.day || (state.day === "All" && d === TODAY_DAY) ? " highlight-day" : "";
-        return `<div class="mini-day ${st}${hi}" title="${d}: ${escapeHtml(v.schedule[d].label)}">${d}${icon}</div>`;
-      }).join("");
-
-      const closeLabel = getVenueCloseSummary(v);
-
       card.innerHTML = `
-        <div class="card-top">
-          <div class="card-title-wrap">
-            <div class="venue-num num-${escapeHtml(v.place_type)}">${v.id}</div>
-            <div class="venue-name">${escapeHtml(v.name)}</div>
+        <div class="card-row-1">
+          <div class="card-identity">
+            <div class="card-num type-${escapeHtml(v.place_type)}">${v.id}</div>
+            <div class="card-title">${escapeHtml(v.name)}</div>
           </div>
-          <div class="card-right-badges">
-            <span class="rating-badge">&#9733; ${v.rating}</span>
-            <button type="button" class="card-heart-btn${isSaved ? " saved" : ""}" data-heart="${v.id}" aria-label="${isSaved ? "Remove from Picks" : "Save to Picks"}" title="${isSaved ? "Saved in Picks" : "Save to Picks"}">${isSaved ? "&#9829;" : "&#9825;"}</button>
+          <div class="card-right">
+            <span class="card-rating">&#9733; ${v.rating}</span>
+            <button type="button" class="card-heart${isSaved ? " saved" : ""}" data-heart="${v.id}" aria-label="${isSaved ? "Remove from Picks" : "Save to Picks"}">${isSaved ? "&#9829;" : "&#9825;"}</button>
           </div>
         </div>
-        <div class="venue-meta">
-          <span class="type-badge type-${escapeHtml(v.place_type)}">${escapeHtml(v.place_type_label)}</span>
+        <div class="card-row-2">
+          <span>${escapeHtml(v.place_type_label)}</span>
+          <span>&middot;</span>
           <span>${escapeHtml(v.city)}</span>
-          <span>&bull;</span>
-          <span class="drive-highlight">${v.drive_min} min</span>
-          <span>&bull;</span>
-          <span>${escapeHtml(v.price)}</span>
-          ${closeLabel ? `<span>&bull;</span><span class="close-time-chip">${escapeHtml(closeLabel)}</span>` : ""}
+          <span>&middot;</span>
+          <span class="card-drive">${v.drive_min} min</span>
+          ${closeLabel ? `<span>&middot;</span><span class="card-close">${escapeHtml(closeLabel)}</span>` : ""}
         </div>
-        <div class="vibe-tags">${vibeHtml}</div>
-        ${dayBannerHtml}
-        <div class="mini-grid">${miniGridHtml}</div>
+        <div class="card-row-3">${row3Html}</div>
       `;
 
-      const heartBtn = card.querySelector("[data-heart]");
-      heartBtn.addEventListener("click", e => {
+      card.querySelector("[data-heart]").addEventListener("click", e => {
         e.stopPropagation();
         togglePick(v.id);
       });
 
-      card.addEventListener("click", () => {
-        openDrawer(v);
-      });
-
+      card.addEventListener("click", () => openDrawer(v));
       venueListEl.appendChild(card);
     });
   }
 
+  function applyFilterChange(shouldFitMap) {
+    renderApp();
+    if (shouldFitMap) fitVisibleBounds(true);
+    syncUrl();
+  }
+
   function resetFilters() {
     state.search = "";
+    state.region = "All";
     state.placeType = "All";
     state.day = "All";
     state.minClose = 0;
-    state.onlyLive = false;
-    state.region = "All";
     state.maxDrive = 30;
+    state.onlyLive = false;
     state.picksOnly = false;
-    renderDayPills();
-    renderApp();
-    fitVisibleBounds();
-    syncUrl();
-  }
-
-  function toggleTonight() {
-    if (state.day === TODAY_DAY) {
-      state.day = "All";
-    } else {
-      state.day = TODAY_DAY;
-    }
-    renderDayPills();
-    renderApp();
-    fitVisibleBounds();
-    syncUrl();
+    closeAllPopovers();
+    applyFilterChange(true);
   }
 
   // ==================== EVENT BINDINGS ====================
-  document.querySelectorAll(".type-pill").forEach(btn => {
+  document.querySelectorAll("[data-region]").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.placeType = btn.dataset.type;
-      renderApp();
-      fitVisibleBounds();
-      syncUrl();
+      state.region = btn.dataset.region;
+      applyFilterChange(true);
     });
   });
 
-  document.querySelectorAll(".close-pill").forEach(btn => {
+  document.querySelectorAll("[data-mobile-region]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.mobileRegion;
+      state.region = state.region === target ? "All" : target;
+      applyFilterChange(true);
+    });
+  });
+
+  document.querySelectorAll("[data-type]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.type;
+      if (btn.classList.contains("rail-chip") && state.placeType === target) {
+        state.placeType = "All";
+      } else {
+        state.placeType = target;
+      }
+      applyFilterChange(true);
+    });
+  });
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => {
       state.minClose = Number(btn.dataset.close);
-      renderApp();
-      fitVisibleBounds();
-      syncUrl();
+      closeAllPopovers();
+      applyFilterChange(true);
     });
   });
-  searchInput.addEventListener("input", e => {
-    state.search = e.target.value;
-    renderApp();
-    syncUrl();
+
+  document.querySelectorAll("[data-drive]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.maxDrive = Number(btn.dataset.drive);
+      closeAllPopovers();
+      applyFilterChange(true);
+    });
   });
 
+  function toggleTonight() {
+    state.day = state.day === TODAY_DAY ? "All" : TODAY_DAY;
+    closeAllPopovers();
+    applyFilterChange(true);
+  }
+  document.getElementById("popoverTonightBtn").addEventListener("click", toggleTonight);
+  document.getElementById("sheetTonightBtn").addEventListener("click", toggleTonight);
+  mobileTonightChip.addEventListener("click", toggleTonight);
+
+  mobileLateChip.addEventListener("click", () => {
+    state.minClose = state.minClose >= 24 ? 0 : 24;
+    applyFilterChange(true);
+  });
+
+  desktopShowsToggle.addEventListener("click", () => {
+    state.onlyLive = !state.onlyLive;
+    applyFilterChange(true);
+  });
+  mobileShowsToggle.addEventListener("change", e => {
+    state.onlyLive = e.target.checked;
+    applyFilterChange(true);
+  });
+
+  searchInput.addEventListener("input", e => {
+    state.search = e.target.value;
+    applyFilterChange(false);
+  });
+  mobileSearchInput.addEventListener("input", e => {
+    state.search = e.target.value;
+    applyFilterChange(false);
+  });
   searchClearBtn.addEventListener("click", () => {
     state.search = "";
     searchInput.focus();
-    renderApp();
-    syncUrl();
-  });
-
-  onlyLiveToggle.addEventListener("change", e => {
-    state.onlyLive = e.target.checked;
-    renderDayPills();
-    renderApp();
-    syncUrl();
+    applyFilterChange(true);
   });
 
   picksOnlyBtn.addEventListener("click", () => {
     if (!state.picksOnly && state.picks.size === 0) {
-      showToast("Tap the heart on any lounge to build your Picks shortlist");
+      showToast("Tap ♥ on any spot to build your date-night shortlist");
       return;
     }
     state.picksOnly = !state.picksOnly;
-    renderApp();
-    fitVisibleBounds();
-    syncUrl();
-  });
-
-  document.querySelectorAll(".region-pill").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.region = btn.dataset.region;
-      renderApp();
-      fitVisibleBounds();
-      syncUrl();
-    });
-  });
-
-  driveSlider.addEventListener("input", e => {
-    state.maxDrive = Number(e.target.value);
-    renderApp();
-    syncUrl();
+    applyFilterChange(true);
   });
 
   sortSelect.addEventListener("change", e => {
     state.sort = e.target.value;
-    renderApp();
-    syncUrl();
+    applyFilterChange(false);
+  });
+  resetFiltersBtn.addEventListener("click", resetFilters);
+  document.getElementById("sheetResetBtn").addEventListener("click", resetFilters);
+
+  dayTrigger.addEventListener("click", e => {
+    e.stopPropagation();
+    togglePopover(dayTrigger, dayPopover);
+  });
+  closeTrigger.addEventListener("click", e => {
+    e.stopPropagation();
+    togglePopover(closeTrigger, closePopover);
+  });
+  driveTrigger.addEventListener("click", e => {
+    e.stopPropagation();
+    togglePopover(driveTrigger, drivePopover);
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".popover-anchor")) closeAllPopovers();
   });
 
-  resetFiltersBtn.addEventListener("click", resetFilters);
-  desktopTonightBtn.addEventListener("click", toggleTonight);
-  mobileTonightBtn.addEventListener("click", toggleTonight);
-
-  document.getElementById("desktopShareBtn").addEventListener("click", () => shareLink());
-  document.getElementById("mobileShareBtn").addEventListener("click", () => shareLink());
-
+  shareBtn.addEventListener("click", () => shareLink());
+  drawerShareBtn.addEventListener("click", () => shareLink(state.selectedId));
   drawerHeartBtn.addEventListener("click", () => {
     if (state.selectedId) togglePick(state.selectedId);
   });
-
-  drawerShareBtn.addEventListener("click", () => {
-    if (state.selectedId) shareLink(state.selectedId);
-  });
-
   drawerClose.addEventListener("click", () => closeDrawer());
   drawerBackdrop.addEventListener("click", () => closeDrawer());
+
+  mobileFiltersBtn.addEventListener("click", openFilterSheet);
+  document.getElementById("filterSheetClose").addEventListener("click", closeFilterSheet);
+  filterBackdrop.addEventListener("click", closeFilterSheet);
+  sheetApplyBtn.addEventListener("click", () => {
+    closeFilterSheet();
+    if (state.mobileView === "map") fitVisibleBounds(true);
+  });
+  mobileViewToggleBtn.addEventListener("click", () => {
+    setMobileView(state.mobileView === "list" ? "map" : "list");
+  });
 
   themeToggleBtn.addEventListener("click", () => {
     state.mapStyle = state.mapStyle === "dark" ? "light" : "dark";
     setTileLayer(state.mapStyle);
     updateThemeButton();
   });
-
   homeBtn.addEventListener("click", () => {
     if (map) map.setView([HOME.lat, HOME.lng], 13, { animate: true });
   });
+  fitAllBtn.addEventListener("click", () => fitVisibleBounds(true, true));
 
-  fitAllBtn.addEventListener("click", () => fitVisibleBounds(true));
-
-  // Mobile navigation & filter drawer controls
-  tabListBtn.addEventListener("click", () => {
-    setMobileFiltersOpen(false);
-    setMobileView("list");
-  });
-
-  tabMapBtn.addEventListener("click", () => {
-    setMobileFiltersOpen(false);
-    setMobileView("map");
-  });
-
-  mobileFilterToggle.addEventListener("click", () => {
-    setMobileFiltersOpen(!state.mobileFiltersOpen);
-  });
-
-  document.getElementById("mobileApplyFiltersBtn").addEventListener("click", () => {
-    setMobileFiltersOpen(false);
-    if (state.mobileView === "map") fitVisibleBounds(true);
-  });
-
-  document.getElementById("mobileResetFiltersBtn").addEventListener("click", () => {
-    resetFilters();
-    setMobileFiltersOpen(false);
-  });
-
-  // Keyboard shortcuts on desktop
   window.addEventListener("keydown", e => {
     if (e.key === "Escape") {
-      if (state.mobileFiltersOpen) setMobileFiltersOpen(false);
+      closeAllPopovers();
+      if (state.filterSheetOpen) closeFilterSheet();
       else if (state.drawerOpen) closeDrawer();
-    } else if (e.key === "/" && document.activeElement !== searchInput && !e.metaKey && !e.ctrlKey) {
+    } else if (e.key === "/" && document.activeElement !== searchInput && !e.metaKey && !e.ctrlKey && !isMobileViewport()) {
       e.preventDefault();
       searchInput.focus();
     }
   });
 
-  window.addEventListener("resize", () => {
-    if (map) map.invalidateSize();
-    if (!isMobileViewport() && state.mobileFiltersOpen) {
-      setMobileFiltersOpen(false);
+  function syncTopbarHeight() {
+    const bar = document.getElementById("topbar");
+    if (bar && bar.offsetHeight > 0) {
+      document.documentElement.style.setProperty("--topbar-h", `${bar.offsetHeight}px`);
     }
+  }
+
+  window.addEventListener("resize", () => {
+    syncTopbarHeight();
+    if (map) map.invalidateSize();
+    if (!isMobileViewport() && state.filterSheetOpen) closeFilterSheet();
   });
 
   // ==================== BOOT ====================
+  syncTopbarHeight();
   hydrateFromUrl();
   initMap();
-  renderDayPills();
   renderApp();
 
   if (isMobileViewport()) {
@@ -1189,9 +1419,7 @@
 
   if (state.selectedId && state.drawerOpen) {
     const initialVenue = VENUES.find(v => v.id === state.selectedId);
-    if (initialVenue) {
-      openDrawer(initialVenue);
-    }
+    if (initialVenue) openDrawer(initialVenue);
   } else {
     fitVisibleBounds(false);
   }
