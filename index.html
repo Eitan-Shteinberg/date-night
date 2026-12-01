@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
-  <title>Date-Night Cocktails &amp; Live Music Map · Bellevue &amp; Seattle</title>
-  <meta name="description" content="Interactive date-night guide to 9 curated cocktail lounges and live music venues within 30 minutes of Bellevue, WA — with weekly live music schedules, parking tips, calendars, and one-tap directions." />
-  <meta property="og:title" content="Date-Night Cocktails & Live Music Map" />
-  <meta property="og:description" content="9 curated Eastside & Seattle cocktail lounges with live music schedules, insider parking tips, official calendars, and directions." />
+  <title>Date-Night Map · Lake Hills, Bellevue &amp; Seattle</title>
+  <meta name="description" content="Interactive date-night map of 22 curated live music lounges, cabaret theaters, dine-in cinemas, speakeasies, skyline bars, and game lounges within 30 minutes of Lake Hills, Bellevue, WA." />
+  <meta property="og:title" content="Date-Night Map · Lake Hills, Bellevue & Seattle" />
+  <meta property="og:description" content="22 curated Bellevue & Seattle date-night spots: live music, cabaret & cinema, speakeasies, skyline views, and social lounges — filterable by type, day, and closing time." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
@@ -19,8 +19,8 @@
     <header class="mobile-topbar">
       <div class="mobile-topbar-row">
         <div class="mobile-brand">
-          <span class="mobile-brand-eyebrow">Bellevue &amp; Seattle</span>
-          <h1 class="mobile-brand-title">Date-Night Music Map</h1>
+          <span class="mobile-brand-eyebrow">Lake Hills, Bellevue WA</span>
+          <h1 class="mobile-brand-title">Date-Night Map</h1>
         </div>
         <div class="mobile-topbar-actions">
           <button type="button" class="icon-pill-btn" id="mobileFilterToggle" aria-expanded="false" aria-controls="filtersPanel">
@@ -37,7 +37,7 @@
       <div class="mobile-nav-row">
         <div class="segmented-switch" role="tablist" aria-label="View mode">
           <button type="button" class="seg-btn active" id="tabListBtn" data-view="list" role="tab" aria-selected="true">
-            List <span class="seg-count" id="mobileListCount">9</span>
+            List <span class="seg-count" id="mobileListCount">22</span>
           </button>
           <button type="button" class="seg-btn" id="tabMapBtn" data-view="map" role="tab" aria-selected="false">
             Map
@@ -55,8 +55,8 @@
       <div class="sidebar-header">
         <div class="sidebar-header-top">
           <div>
-            <div class="eyebrow">Cocktail Lounges &amp; Live Music</div>
-            <h1 class="title">Date-Night Music Map</h1>
+            <div class="eyebrow">Live Music &middot; Theater &middot; Speakeasies &middot; Social</div>
+            <h1 class="title">Date-Night Map</h1>
           </div>
           <button type="button" class="share-header-btn" id="desktopShareBtn" title="Copy or share current view link">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -65,20 +65,34 @@
         </div>
         <div class="subtitle">
           <span class="home-dot" aria-hidden="true"></span>
-          <span>From 612 163rd Ave SE, Bellevue (&le; 30 min drive)</span>
+          <span>From Lake Hills, Bellevue WA (&le; 30 min drive)</span>
         </div>
       </div>
 
       <div class="filters" id="filtersPanel">
         <div class="search-wrap">
           <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Search lounge, genre, city, parking..." aria-label="Search venues" />
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" placeholder="Search venue, vibe, neighborhood, parking..." aria-label="Search venues" />
           <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>&times;</button>
         </div>
 
         <div>
           <div class="filter-label-row">
-            <span>Check Live Music by Day</span>
+            <span>Type of Place</span>
+            <span id="selectedTypeLabel" class="accent-amber">All Types</span>
+          </div>
+          <div class="type-pills" id="typePills" role="group" aria-label="Filter by type of place">
+            <button type="button" class="type-pill active" data-type="All">All</button>
+            <button type="button" class="type-pill" data-type="live_music"><span class="type-dot dot-live_music"></span>Live Music</button>
+            <button type="button" class="type-pill" data-type="theater_cinema"><span class="type-dot dot-theater_cinema"></span>Theater &amp; Cinema</button>
+            <button type="button" class="type-pill" data-type="speakeasy"><span class="type-dot dot-speakeasy"></span>Speakeasy &amp; Views</button>
+            <button type="button" class="type-pill" data-type="games_social"><span class="type-dot dot-games_social"></span>Games &amp; Social</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="filter-label-row">
+            <span>Day of Week</span>
             <div class="day-label-actions">
               <button type="button" class="inline-action-link" id="desktopTonightBtn">Tonight</button>
               <span class="sep-dot">&middot;</span>
@@ -88,16 +102,18 @@
           <div class="day-pills" id="dayPills" role="group" aria-label="Filter by day of week"></div>
         </div>
 
-        <div class="toggle-strip">
-          <label class="checkbox-row">
-            <input type="checkbox" id="onlyLiveToggle" checked />
-            <span>Only Live Music on selected day</span>
-          </label>
-          <button type="button" class="picks-toggle-btn" id="picksOnlyBtn" aria-pressed="false" title="Show saved favorites only">
-            <span class="heart-glyph" aria-hidden="true">&#9829;</span>
-            <span>Picks</span>
-            <span class="picks-count" id="picksCount">0</span>
-          </button>
+        <div>
+          <div class="filter-label-row">
+            <span>Time Closed (Open Until)</span>
+            <span id="selectedCloseLabel" class="accent-sky">Any Time</span>
+          </div>
+          <div class="close-pills" id="closePills" role="group" aria-label="Filter by closing time">
+            <button type="button" class="close-pill active" data-close="0">Any</button>
+            <button type="button" class="close-pill" data-close="22">10 PM+</button>
+            <button type="button" class="close-pill" data-close="23">11 PM+</button>
+            <button type="button" class="close-pill" data-close="24">12 AM+</button>
+            <button type="button" class="close-pill" data-close="26">2 AM</button>
+          </div>
         </div>
 
         <div class="two-col-filters">
@@ -118,6 +134,18 @@
           </div>
         </div>
 
+        <div class="toggle-strip">
+          <label class="checkbox-row">
+            <input type="checkbox" id="onlyLiveToggle" />
+            <span>Live music / shows only</span>
+          </label>
+          <button type="button" class="picks-toggle-btn" id="picksOnlyBtn" aria-pressed="false" title="Show saved favorites only">
+            <span class="heart-glyph" aria-hidden="true">&#9829;</span>
+            <span>Picks</span>
+            <span class="picks-count" id="picksCount">0</span>
+          </button>
+        </div>
+
         <div class="mobile-filter-footer">
           <button type="button" class="ghost-btn" id="mobileResetFiltersBtn">Reset</button>
           <button type="button" class="primary-btn" id="mobileApplyFiltersBtn">Show Results</button>
@@ -125,7 +153,7 @@
       </div>
 
       <div class="results-bar">
-        <span id="resultsCount">Showing 9 of 9 lounges</span>
+        <span id="resultsCount">Showing 22 of 22 spots</span>
         <div class="results-bar-right">
           <label class="sort-label" for="sortSelect">Sort:</label>
           <select id="sortSelect" class="sort-select" aria-label="Sort venues">
@@ -152,8 +180,10 @@
 
       <div class="map-legend" aria-hidden="true">
         <span class="legend-item"><span class="legend-swatch home"></span>Home</span>
-        <span class="legend-item"><span class="legend-swatch venue"></span>Lounge</span>
-        <span class="legend-item"><span class="legend-swatch active"></span>Selected</span>
+        <span class="legend-item"><span class="legend-swatch type-live_music"></span>Live Music</span>
+        <span class="legend-item"><span class="legend-swatch type-theater_cinema"></span>Theater/Cinema</span>
+        <span class="legend-item"><span class="legend-swatch type-speakeasy"></span>Speakeasy</span>
+        <span class="legend-item"><span class="legend-swatch type-games_social"></span>Games</span>
       </div>
 
       <!-- Mobile Bottom Map Peek Card -->

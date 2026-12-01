@@ -105,10 +105,56 @@
     }
   }
 
+  const TYPE_LABELS = {
+    All: "All Types",
+    live_music: "Live Music",
+    theater_cinema: "Theater & Cinema",
+    speakeasy: "Speakeasy & Views",
+    games_social: "Games & Social"
+  };
+
+  const CLOSE_LABELS = {
+    0: "Any Time",
+    22: "10:00 PM+",
+    23: "11:00 PM+",
+    24: "12:00 AM+",
+    26: "2:00 AM"
+  };
+
+  function formatCloseHour(h) {
+    if (h === null || h === undefined) return "Closed";
+    const totalMin = Math.round(h * 60);
+    const hrs24 = Math.floor(totalMin / 60) % 24;
+    const mins = totalMin % 60;
+    const suffix = hrs24 >= 12 ? "PM" : "AM";
+    const hrs12 = hrs24 % 12 === 0 ? 12 : hrs24 % 12;
+    return mins === 0 ? `${hrs12} ${suffix}` : `${hrs12}:${String(mins).padStart(2, "0")} ${suffix}`;
+  }
+
+  function getVenueCloseSummary(venue) {
+    const ch = venue.close_hours || {};
+    if (state.day !== "All") {
+      const h = ch[state.day];
+      return h == null ? `Closed ${state.day}` : `Closes ${formatCloseHour(h)} (${state.day})`;
+    }
+    const todayH = ch[TODAY_DAY];
+    const allOpen = Object.values(ch).filter(v => v != null);
+    const maxH = allOpen.length ? Math.max(...allOpen) : null;
+    if (todayH != null) {
+      if (maxH != null && maxH > todayH) {
+        return `Closes ${formatCloseHour(todayH)} today · Until ${formatCloseHour(maxH)} wknd`;
+      }
+      return `Closes ${formatCloseHour(todayH)}`;
+    }
+    return maxH != null ? `Closed today · Until ${formatCloseHour(maxH)}` : "";
+  }
+
   const state = {
     search: "",
+    placeType: "All",
     day: "All",
-    onlyLive: true,
+    minClose: 0,
+    onlyLive: false,
     region: "All",
     maxDrive: 30,
     sort: "drive",
@@ -127,6 +173,8 @@
   const filtersPanel = document.getElementById("filtersPanel");
   const searchInput = document.getElementById("searchInput");
   const searchClearBtn = document.getElementById("searchClearBtn");
+  const selectedTypeLabel = document.getElementById("selectedTypeLabel");
+  const selectedCloseLabel = document.getElementById("selectedCloseLabel");
   const dayPillsEl = document.getElementById("dayPills");
   const selectedDayLabel = document.getElementById("selectedDayLabel");
   const onlyLiveToggle = document.getElementById("onlyLiveToggle");
@@ -178,10 +226,20 @@
   function hydrateFromUrl() {
     const params = new URLSearchParams(window.location.search);
 
+    const type = params.get("type");
+    if (type && Object.prototype.hasOwnProperty.call(TYPE_LABELS, type)) {
+      state.placeType = type;
+    }
+
     const day = params.get("day");
     if (day && DAYS.includes(day)) state.day = day;
 
-    if (params.get("live") === "0") state.onlyLive = false;
+    const until = Number(params.get("until"));
+    if (Object.prototype.hasOwnProperty.call(CLOSE_LABELS, until)) {
+      state.minClose = until;
+    }
+
+    if (params.get("shows") === "1" || params.get("live") === "1") state.onlyLive = true;
 
     const region = params.get("region");
     if (region && ["All", "Eastside", "Seattle"].includes(region)) state.region = region;
@@ -217,8 +275,10 @@
 
     const venueId = overrideVenueId !== undefined ? overrideVenueId : (state.drawerOpen ? state.selectedId : null);
     if (venueId) params.set("venue", String(venueId));
+    if (state.placeType !== "All") params.set("type", state.placeType);
     if (state.day !== "All") params.set("day", state.day);
-    if (!state.onlyLive) params.set("live", "0");
+    if (state.minClose > 0) params.set("until", String(state.minClose));
+    if (state.onlyLive) params.set("shows", "1");
     if (state.region !== "All") params.set("region", state.region);
     if (state.maxDrive !== 30) params.set("drive", String(state.maxDrive));
     if (state.sort !== "drive") params.set("sort", state.sort);
@@ -247,11 +307,11 @@
     const shareUrl = buildShareUrl(overrideVenueId);
     const venue = overrideVenueId ? VENUES.find(v => v.id === overrideVenueId) : (state.selectedId ? VENUES.find(v => v.id === state.selectedId) : null);
     const title = venue
-      ? `${venue.name} · Date-Night Music Map`
-      : "Date-Night Cocktails & Live Music Map";
+      ? `${venue.name} · Date-Night Map`
+      : "Date-Night Map · Lake Hills, Bellevue & Seattle";
     const text = venue
-      ? `${venue.name} (${venue.city}) — ${venue.drive_min} min drive, ★${venue.rating}. Check live music schedule & directions:`
-      : "Interactive map of 9 Bellevue & Seattle cocktail lounges with live music schedules:";
+      ? `${venue.name} (${venue.city}) — ${venue.drive_min} min drive, ★${venue.rating}. Check hours, tips & directions:`
+      : "Interactive map of 22 Bellevue & Seattle date-night spots (live music, cabaret, cinemas, speakeasies & games):";
 
     if (navigator.share) {
       try {
@@ -340,7 +400,7 @@
 
     const homeIcon = L.divIcon({
       className: "",
-      html: '<div class="home-pin" title="Home: 612 163rd Ave SE, Bellevue">&#8962;</div>',
+      html: `<div class="home-pin" title="Home: ${escapeHtml(HOME.address)}">&#8962;</div>`,
       iconSize: [36, 36],
       iconAnchor: [18, 18]
     });
@@ -367,13 +427,14 @@
   }
 
   function createPinIcon(venue, isActive) {
+    const typeClass = venue.place_type ? ` pin-${venue.place_type}` : "";
     const savedClass = state.picks.has(venue.id) ? " saved" : "";
     const activeClass = isActive ? " active" : "";
     return L.divIcon({
       className: "",
-      html: `<div class="custom-pin${activeClass}${savedClass}">${venue.id}</div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 16]
+      html: `<div class="custom-pin${typeClass}${activeClass}${savedClass}">${venue.id}</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
     });
   }
 
@@ -417,22 +478,45 @@
   function hasActiveFilters() {
     return (
       state.search.trim() !== "" ||
+      state.placeType !== "All" ||
       state.day !== "All" ||
+      state.minClose > 0 ||
       state.region !== "All" ||
       state.maxDrive !== 30 ||
       state.picksOnly ||
-      !state.onlyLive
+      state.onlyLive
     );
   }
 
   function getFilteredVenues() {
     const filtered = VENUES.filter(v => {
+      if (state.placeType !== "All" && v.place_type !== state.placeType) return false;
       if (state.region !== "All" && v.region !== state.region) return false;
       if (v.drive_min > state.maxDrive) return false;
       if (state.picksOnly && !state.picks.has(v.id)) return false;
-      if (state.day !== "All" && state.onlyLive) {
-        if (v.schedule[state.day].status !== "live") return false;
+
+      if (state.day !== "All") {
+        // Hide spots closed on the selected day
+        if (v.schedule[state.day].status === "closed") return false;
+        if (state.onlyLive && v.schedule[state.day].status !== "live") return false;
+      } else if (state.onlyLive) {
+        // On All Days, require at least one live music / live show night per week
+        const hasAnyLive = WEEK_DAYS.some(d => v.schedule[d].status === "live");
+        if (!hasAnyLive) return false;
       }
+
+      if (state.minClose > 0) {
+        const ch = v.close_hours || {};
+        if (state.day !== "All") {
+          const dayClose = ch[state.day];
+          if (dayClose == null || dayClose < state.minClose) return false;
+        } else {
+          const openHours = Object.values(ch).filter(h => h != null);
+          const maxClose = openHours.length ? Math.max(...openHours) : 0;
+          if (maxClose < state.minClose) return false;
+        }
+      }
+
       if (state.search.trim()) {
         const q = state.search.trim().toLowerCase();
         const hay = [
@@ -440,6 +524,7 @@
           v.city,
           v.region,
           v.category,
+          v.place_type_label,
           v.summary,
           v.parking_and_transit,
           v.food_and_drink,
@@ -577,13 +662,15 @@
     state.drawerOpen = true;
     hideMobilePeek();
 
-    drawerCategory.textContent = `${venue.category} · ${venue.city}`;
+    drawerCategory.textContent = `${venue.place_type_label} · ${venue.category} · ${venue.city}`;
     drawerTitle.textContent = venue.name;
+    const closePillText = getVenueCloseSummary(venue);
     drawerSub.innerHTML = `
       <span class="meta-pill gold">&#9733; ${venue.rating} (${venue.reviews.toLocaleString()})</span>
       <span class="meta-pill green">${venue.drive_min} min (${venue.distance_mi} mi)</span>
       <span class="meta-pill">${escapeHtml(venue.price)}</span>
       <span class="meta-pill">${escapeHtml(venue.age_policy)}</span>
+      ${closePillText ? `<span class="meta-pill" style="color:#bae6fd;">${escapeHtml(closePillText)}</span>` : ""}
     `;
     updateDrawerHeart(venue.id);
 
@@ -671,7 +758,7 @@
           <button type="button" class="copy-mini-btn" id="copyAddressBtn">Copy</button>
         </div>
         <a class="action-btn primary" href="${venue.directions_url}" target="_blank" rel="noopener noreferrer">
-          Directions from Home (${venue.drive_min} min · ${venue.distance_mi} mi)
+          Directions from Lake Hills (${venue.drive_min} min · ${venue.distance_mi} mi)
         </a>
         <div class="directions-subrow">
           <a class="action-btn" href="${venue.directions_from_here_url}" target="_blank" rel="noopener noreferrer">From My Location</a>
@@ -757,7 +844,7 @@
       dayPillsEl.appendChild(btn);
     });
 
-    const isTonightActive = state.day === TODAY_DAY && state.onlyLive;
+    const isTonightActive = state.day === TODAY_DAY;
     selectedDayLabel.textContent =
       state.day === "All"
         ? "All Days"
@@ -780,6 +867,16 @@
     picksOnlyBtn.classList.toggle("active", state.picksOnly);
     picksOnlyBtn.setAttribute("aria-pressed", String(state.picksOnly));
 
+    selectedTypeLabel.textContent = TYPE_LABELS[state.placeType] || "All Types";
+    document.querySelectorAll(".type-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.type === state.placeType);
+    });
+
+    selectedCloseLabel.textContent = CLOSE_LABELS[state.minClose] || "Any Time";
+    document.querySelectorAll(".close-pill").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.close) === state.minClose);
+    });
+
     document.querySelectorAll(".region-pill").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.region === state.region);
     });
@@ -793,7 +890,7 @@
     renderFilterControlsState();
     const filtered = getFilteredVenues();
 
-    resultsCountEl.textContent = `Showing ${filtered.length} of ${VENUES.length} lounges`;
+    resultsCountEl.textContent = `Showing ${filtered.length} of ${VENUES.length} spots`;
     mobileListCount.textContent = String(filtered.length);
 
     // Update markers on map
@@ -869,10 +966,12 @@
         return `<div class="mini-day ${st}${hi}" title="${d}: ${escapeHtml(v.schedule[d].label)}">${d}${icon}</div>`;
       }).join("");
 
+      const closeLabel = getVenueCloseSummary(v);
+
       card.innerHTML = `
         <div class="card-top">
           <div class="card-title-wrap">
-            <div class="venue-num">${v.id}</div>
+            <div class="venue-num num-${escapeHtml(v.place_type)}">${v.id}</div>
             <div class="venue-name">${escapeHtml(v.name)}</div>
           </div>
           <div class="card-right-badges">
@@ -881,13 +980,13 @@
           </div>
         </div>
         <div class="venue-meta">
+          <span class="type-badge type-${escapeHtml(v.place_type)}">${escapeHtml(v.place_type_label)}</span>
           <span>${escapeHtml(v.city)}</span>
           <span>&bull;</span>
           <span class="drive-highlight">${v.drive_min} min</span>
           <span>&bull;</span>
           <span>${escapeHtml(v.price)}</span>
-          <span>&bull;</span>
-          <span>${escapeHtml(v.age_policy)}</span>
+          ${closeLabel ? `<span>&bull;</span><span class="close-time-chip">${escapeHtml(closeLabel)}</span>` : ""}
         </div>
         <div class="vibe-tags">${vibeHtml}</div>
         ${dayBannerHtml}
@@ -910,8 +1009,10 @@
 
   function resetFilters() {
     state.search = "";
+    state.placeType = "All";
     state.day = "All";
-    state.onlyLive = true;
+    state.minClose = 0;
+    state.onlyLive = false;
     state.region = "All";
     state.maxDrive = 30;
     state.picksOnly = false;
@@ -922,11 +1023,10 @@
   }
 
   function toggleTonight() {
-    if (state.day === TODAY_DAY && state.onlyLive) {
+    if (state.day === TODAY_DAY) {
       state.day = "All";
     } else {
       state.day = TODAY_DAY;
-      state.onlyLive = true;
     }
     renderDayPills();
     renderApp();
@@ -935,6 +1035,23 @@
   }
 
   // ==================== EVENT BINDINGS ====================
+  document.querySelectorAll(".type-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.placeType = btn.dataset.type;
+      renderApp();
+      fitVisibleBounds();
+      syncUrl();
+    });
+  });
+
+  document.querySelectorAll(".close-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.minClose = Number(btn.dataset.close);
+      renderApp();
+      fitVisibleBounds();
+      syncUrl();
+    });
+  });
   searchInput.addEventListener("input", e => {
     state.search = e.target.value;
     renderApp();

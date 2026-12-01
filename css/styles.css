@@ -18,6 +18,9 @@
   --rose: #fb7185;
   --rose-soft: rgba(251, 113, 133, 0.14);
   --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.16);
+  --violet: #a855f7;
+  --violet-soft: rgba(168, 85, 247, 0.17);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -80,7 +83,7 @@ button, input, select {
 }
 
 .sidebar-header {
-  padding: 18px 20px 14px;
+  padding: 14px 18px 11px;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(180deg, #162036 0%, #101726 100%);
 }
@@ -103,11 +106,11 @@ button, input, select {
 
 .title {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.01em;
-  margin-bottom: 5px;
+  margin-bottom: 3px;
 }
 
 .subtitle {
@@ -151,11 +154,11 @@ button, input, select {
 
 /* ==================== FILTERS ==================== */
 .filters {
-  padding: 13px 20px;
+  padding: 10px 18px 11px;
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
   background: var(--bg-surface);
 }
 
@@ -174,12 +177,12 @@ button, input, select {
 
 .search-input {
   width: 100%;
-  padding: 9px 32px 9px 34px;
+  padding: 7px 32px 7px 34px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-main);
-  font-size: 13.5px;
+  font-size: 13px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -218,12 +221,12 @@ button, input, select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .day-label-actions {
@@ -240,6 +243,146 @@ button, input, select {
 
 .accent-emerald { color: #6ee7b7; }
 .accent-amber { color: var(--amber-bright); }
+.accent-sky { color: #7dd3fc; }
+
+/* Type of place pills */
+.type-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.type-pill:hover {
+  color: #fff;
+  border-color: var(--border-strong);
+}
+
+.type-pill.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.type-pill[data-type="theater_cinema"].active {
+  background: var(--violet-soft);
+  border-color: var(--violet);
+  color: #e9d5ff;
+}
+
+.type-pill[data-type="speakeasy"].active {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+  color: #bae6fd;
+}
+
+.type-pill[data-type="games_social"].active {
+  background: var(--rose-soft);
+  border-color: var(--rose);
+  color: #fecdd3;
+}
+
+.type-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot-live_music { background: var(--amber); }
+.dot-theater_cinema { background: var(--violet); }
+.dot-speakeasy { background: var(--sky); }
+.dot-games_social { background: var(--rose); }
+
+/* Closing time pills */
+.close-pills {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.close-pill {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.close-pill:hover {
+  color: #fff;
+  border-color: var(--border-strong);
+}
+
+.close-pill.active {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+/* Type badges on cards & pins */
+.type-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.type-badge.type-live_music {
+  background: var(--amber-soft);
+  color: var(--amber-bright);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.type-badge.type-theater_cinema {
+  background: var(--violet-soft);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.type-badge.type-speakeasy {
+  background: var(--sky-soft);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.type-badge.type-games_social {
+  background: var(--rose-soft);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+.close-time-chip {
+  color: #bae6fd;
+  font-weight: 600;
+}
 
 .inline-action-link {
   background: none;
@@ -267,9 +410,9 @@ button, input, select {
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 7px 2px;
+  padding: 5px 2px;
   border-radius: 7px;
   cursor: pointer;
   text-align: center;
@@ -414,7 +557,7 @@ button, input, select {
 
 /* ==================== RESULTS BAR ==================== */
 .results-bar {
-  padding: 9px 20px;
+  padding: 7px 18px;
   font-size: 12px;
   color: var(--text-muted);
   display: flex;
@@ -517,12 +660,30 @@ button, input, select {
   background: var(--amber-soft);
   border: 1.5px solid var(--amber);
   color: var(--amber-bright);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: 1px;
+}
+
+.venue-num.num-theater_cinema {
+  background: var(--violet-soft);
+  border-color: var(--violet);
+  color: #e9d5ff;
+}
+
+.venue-num.num-speakeasy {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+  color: #bae6fd;
+}
+
+.venue-num.num-games_social {
+  background: var(--rose-soft);
+  border-color: var(--rose);
+  color: #fecdd3;
 }
 
 .venue-card.selected .venue-num {
@@ -806,25 +967,35 @@ button, input, select {
   border: 2px solid var(--amber);
 }
 
-.legend-swatch.venue {
+.legend-swatch.type-live_music {
   background: var(--amber);
   border: 1.5px solid #fff;
 }
 
-.legend-swatch.active {
-  background: var(--emerald);
+.legend-swatch.type-theater_cinema {
+  background: var(--violet);
+  border: 1.5px solid #fff;
+}
+
+.legend-swatch.type-speakeasy {
+  background: var(--sky);
+  border: 1.5px solid #fff;
+}
+
+.legend-swatch.type-games_social {
+  background: var(--rose);
   border: 1.5px solid #fff;
 }
 
 /* Custom Map Markers */
 .custom-pin {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--amber);
   color: #0b0f19;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -833,19 +1004,34 @@ button, input, select {
   transition: transform 0.16s ease, background 0.16s ease;
 }
 
+.custom-pin.pin-theater_cinema {
+  background: var(--violet);
+  color: #ffffff;
+}
+
+.custom-pin.pin-speakeasy {
+  background: var(--sky);
+  color: #082f49;
+}
+
+.custom-pin.pin-games_social {
+  background: var(--rose);
+  color: #2b0612;
+}
+
 .custom-pin:hover {
-  transform: scale(1.12);
+  transform: scale(1.14);
 }
 
 .custom-pin.active {
   background: var(--emerald);
   color: #052016;
   transform: scale(1.25);
-  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.28), 0 6px 18px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.3), 0 6px 18px rgba(0, 0, 0, 0.65);
 }
 
 .custom-pin.saved {
-  box-shadow: 0 0 0 3px var(--rose), 0 4px 12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 3px #fbbf24, 0 4px 12px rgba(0, 0, 0, 0.6);
 }
 
 .home-pin {
@@ -1594,11 +1780,15 @@ button, input, select {
   }
 
   .map-legend {
-    bottom: calc(12px + var(--safe-bottom));
+    bottom: calc(10px + var(--safe-bottom));
     left: 10px;
-    padding: 5px 10px;
-    font-size: 10.5px;
-    gap: 9px;
+    right: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px 8px;
+    font-size: 10px;
+    gap: 6px 10px;
+    border-radius: 10px;
   }
 
   /* Mobile Map Peek Card */
