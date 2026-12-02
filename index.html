@@ -46,6 +46,12 @@
             <span class="badge-num" id="picksCount">0</span>
           </button>
 
+          <a class="topbar-btn gmaps-btn" id="headerGmapsLink" href="https://www.google.com/maps/@47.6042,-122.195,12z" target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="btn-label">Google Maps</span>
+            <span class="btn-label-mobile">Maps</span>
+          </a>
+
           <button type="button" class="topbar-btn share-btn" id="shareBtn" title="Share current view or venue link">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             <span class="btn-label">Share</span>
@@ -297,6 +303,26 @@
       <div class="drawer-body" id="drawerBody"></div>
       <div class="drawer-footer" id="drawerFooter"></div>
     </section>
+
+    <!-- Full-Screen Photo Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Venue photo gallery" hidden>
+      <div class="lightbox-topbar">
+        <div class="lightbox-title-wrap">
+          <span class="lightbox-title" id="lightboxTitle"></span>
+          <span class="lightbox-counter" id="lightboxCounter">1 / 12</span>
+        </div>
+        <div class="lightbox-actions">
+          <a class="lightbox-gmaps" id="lightboxGmapsLink" href="#" target="_blank" rel="noopener noreferrer">More on Google Maps &#8599;</a>
+          <button type="button" class="icon-btn lightbox-close" id="lightboxClose" aria-label="Close photo viewer">&times;</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous photo">&#8249;</button>
+        <img class="lightbox-img" id="lightboxImg" alt="" referrerpolicy="no-referrer" />
+        <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Next photo">&#8250;</button>
+      </div>
+      <div class="lightbox-strip" id="lightboxStrip"></div>
+    </div>
 
     <!-- Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

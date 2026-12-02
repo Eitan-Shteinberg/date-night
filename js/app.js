@@ -188,7 +188,87 @@
   const searchClearBtn = document.getElementById("searchClearBtn");
   const picksOnlyBtn = document.getElementById("picksOnlyBtn");
   const picksCountEl = document.getElementById("picksCount");
+  const headerGmapsLink = document.getElementById("headerGmapsLink");
   const shareBtn = document.getElementById("shareBtn");
+  const DEFAULT_GMAPS_URL = "https://www.google.com/maps/@47.6042,-122.195,12z";
+
+  // Lightbox refs
+  const lightboxEl = document.getElementById("lightbox");
+  const lightboxTitle = document.getElementById("lightboxTitle");
+  const lightboxCounter = document.getElementById("lightboxCounter");
+  const lightboxGmapsLink = document.getElementById("lightboxGmapsLink");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxStrip = document.getElementById("lightboxStrip");
+  const lightboxStage = document.getElementById("lightboxStage");
+  const lightboxPrev = document.getElementById("lightboxPrev");
+  const lightboxNext = document.getElementById("lightboxNext");
+  const lightboxClose = document.getElementById("lightboxClose");
+
+  const lightboxState = {
+    open: false,
+    venue: null,
+    images: [],
+    index: 0
+  };
+
+  function updateHeaderGmapsLink(venue) {
+    if (!headerGmapsLink) return;
+    if (venue && venue.google_maps_url) {
+      headerGmapsLink.href = venue.google_maps_url;
+      headerGmapsLink.title = `Open ${venue.short_name} on Google Maps`;
+    } else {
+      headerGmapsLink.href = DEFAULT_GMAPS_URL;
+      headerGmapsLink.title = "Open Bellevue & Seattle on Google Maps";
+    }
+  }
+
+  function renderLightboxFrame() {
+    const imgs = lightboxState.images;
+    if (!imgs.length) return;
+    const idx = ((lightboxState.index % imgs.length) + imgs.length) % imgs.length;
+    lightboxState.index = idx;
+    lightboxImg.src = imgs[idx];
+    lightboxImg.alt = `${lightboxState.venue.name} photo ${idx + 1}`;
+    lightboxCounter.textContent = `${idx + 1} / ${imgs.length}`;
+    lightboxStrip.querySelectorAll(".gallery-thumb").forEach((btn, i) => {
+      btn.classList.toggle("active", i === idx);
+      if (i === idx) btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+  }
+
+  function openLightbox(venue, startIndex, activeImages) {
+    const imgs = (activeImages && activeImages.length ? activeImages : venue.images || []).slice();
+    if (!imgs.length) return;
+    lightboxState.open = true;
+    lightboxState.venue = venue;
+    lightboxState.images = imgs;
+    lightboxState.index = startIndex || 0;
+    lightboxTitle.textContent = venue.name;
+    lightboxGmapsLink.href = venue.google_maps_url || venue.directions_url;
+
+    lightboxStrip.innerHTML = "";
+    imgs.forEach((url, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gallery-thumb" + (i === lightboxState.index ? " active" : "");
+      btn.setAttribute("aria-label", `View photo ${i + 1}`);
+      btn.innerHTML = `<img src="${escapeHtml(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />`;
+      btn.addEventListener("click", () => {
+        lightboxState.index = i;
+        renderLightboxFrame();
+      });
+      lightboxStrip.appendChild(btn);
+    });
+
+    lightboxEl.hidden = false;
+    renderLightboxFrame();
+  }
+
+  function closeLightbox() {
+    lightboxState.open = false;
+    lightboxEl.hidden = true;
+    lightboxImg.src = "";
+  }
   const sortSelect = document.getElementById("sortSelect");
   const resultsCountEl = document.getElementById("resultsCount");
   const activeChipsBar = document.getElementById("activeChipsBar");
@@ -721,6 +801,7 @@
     const stillVisible = filtered.some(v => v.id === state.selectedId);
     if (!stillVisible) {
       state.selectedId = null;
+      updateHeaderGmapsLink(null);
       updateRouteLine(null);
       hideMobilePeek();
       if (state.drawerOpen) {
@@ -770,11 +851,19 @@
     const focusDay = state.day !== "All" ? state.day : TODAY_DAY;
     const dayInfo = venue.schedule[focusDay];
 
+    const heroImg = (venue.images && venue.images[0]) || "";
+    const thumbHtml = heroImg
+      ? `<img class="peek-thumb" src="${escapeHtml(heroImg)}" alt="${escapeHtml(venue.short_name)}" loading="lazy" referrerpolicy="no-referrer" />`
+      : "";
+
     mapPeekCard.innerHTML = `
       <div class="peek-top">
-        <div>
-          <div class="peek-title">${venue.id}. ${escapeHtml(venue.name)}</div>
-          <div class="peek-meta">${escapeHtml(venue.place_type_label)} &middot; ${escapeHtml(venue.city)} &middot; <strong style="color:#34d399;">${venue.drive_min} min</strong> &middot; &#9733; ${venue.rating}</div>
+        <div class="peek-head-left">
+          ${thumbHtml}
+          <div style="min-width:0;">
+            <div class="peek-title">${venue.id}. ${escapeHtml(venue.name)}</div>
+            <div class="peek-meta">${escapeHtml(venue.place_type_label)} &middot; ${escapeHtml(venue.city)} &middot; <strong style="color:#34d399;">${venue.drive_min} min</strong> &middot; &#9733; ${venue.rating}</div>
+          </div>
         </div>
         <button type="button" class="icon-btn" id="peekCloseBtn" aria-label="Dismiss">&times;</button>
       </div>
@@ -849,6 +938,7 @@
     closeAllPopovers();
     state.selectedId = venue.id;
     state.drawerOpen = true;
+    updateHeaderGmapsLink(venue);
     hideMobilePeek();
 
     drawerEyebrow.innerHTML = `<span class="dot dot-${escapeHtml(venue.place_type)}"></span><span>${escapeHtml(venue.place_type_label)} &middot; ${escapeHtml(venue.city)}</span>`;
@@ -887,13 +977,53 @@
 
     const secondaryActionHref = venue.reservations_url || venue.calendar_url || venue.website;
     const secondaryActionLabel = venue.reservations_url ? venue.reservations_label : "Official Site";
+    const gmapsHref = venue.google_maps_url || venue.directions_url;
+    const venueImages = Array.isArray(venue.images) ? venue.images : [];
+
+    const galleryHtml = venueImages.length
+      ? `
+        <div class="gallery-block" id="drawerGallery">
+          <div class="gallery-hero-wrap">
+            <div class="gallery-track" id="galleryTrack">
+              ${venueImages
+                .map(
+                  (url, idx) => `
+                  <div class="gallery-slide" data-slide-idx="${idx}">
+                    <img src="${escapeHtml(url)}" alt="${escapeHtml(venue.name)} photo ${idx + 1}" loading="${idx < 2 ? "eager" : "lazy"}" referrerpolicy="no-referrer" />
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+            <button type="button" class="gallery-arrow prev" id="galleryPrev" aria-label="Previous photo">&#8249;</button>
+            <button type="button" class="gallery-arrow next" id="galleryNext" aria-label="Next photo">&#8250;</button>
+            <button type="button" class="gallery-counter-btn" id="galleryCounterBtn">1 / ${venueImages.length} &middot; View all</button>
+          </div>
+          <div class="gallery-thumbs" id="galleryThumbs">
+            ${venueImages
+              .map(
+                (url, idx) => `
+                <button type="button" class="gallery-thumb${idx === 0 ? " active" : ""}" data-thumb-idx="${idx}" aria-label="Show photo ${idx + 1}">
+                  <img src="${escapeHtml(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                </button>
+              `
+              )
+              .join("")}
+            <a class="gallery-thumb-more" href="${gmapsHref}" target="_blank" rel="noopener noreferrer">Google Maps &#8599;</a>
+          </div>
+        </div>
+      `
+      : "";
 
     drawerBody.innerHTML = `
+      ${galleryHtml}
+
       <div class="quick-links-row">
+        <a class="link-pill gmaps-pill" href="${gmapsHref}" target="_blank" rel="noopener noreferrer">${ICONS.pin} Google Maps</a>
         <a class="link-pill" href="${venue.calendar_url}" target="_blank" rel="noopener noreferrer">${ICONS.music} Calendar</a>
         <a class="link-pill" href="tel:${escapeHtml(venue.phone_tel)}">${ICONS.phone} ${escapeHtml(venue.phone)}</a>
         <a class="link-pill" href="${venue.website}" target="_blank" rel="noopener noreferrer">Website ${ICONS.ext}</a>
-        <button type="button" class="link-pill mobile-map-jump" id="jumpToMapBtn">${ICONS.pin} Show on Map</button>
+        <button type="button" class="link-pill mobile-map-jump" id="jumpToMapBtn">${ICONS.pin} On Map</button>
       </div>
 
       <div class="tip-callout">
@@ -969,6 +1099,88 @@
     drawerBody.scrollTop = 0;
     updateShellModalClasses();
 
+    // Wire up interactive swipe/arrow photo carousel + resilient broken-image removal + lightbox
+    if (venueImages.length) {
+      const track = document.getElementById("galleryTrack");
+      const thumbsWrap = document.getElementById("galleryThumbs");
+      const counterBtn = document.getElementById("galleryCounterBtn");
+      const prevBtn = document.getElementById("galleryPrev");
+      const nextBtn = document.getElementById("galleryNext");
+      let currentIdx = 0;
+
+      const getActiveSlides = () => [...track.querySelectorAll(".gallery-slide:not([hidden])")];
+      const getActiveUrls = () => getActiveSlides().map(s => s.querySelector("img").src);
+
+      const syncGalleryState = (newIdx) => {
+        const slides = getActiveSlides();
+        if (!slides.length) {
+          const block = document.getElementById("drawerGallery");
+          if (block) block.hidden = true;
+          return;
+        }
+        currentIdx = Math.max(0, Math.min(newIdx, slides.length - 1));
+        counterBtn.textContent = `${currentIdx + 1} / ${slides.length} · View all`;
+        const activeThumbs = [...thumbsWrap.querySelectorAll(".gallery-thumb:not([hidden])")];
+        activeThumbs.forEach((btn, i) => {
+          btn.classList.toggle("active", i === currentIdx);
+          if (i === currentIdx) btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+        });
+      };
+
+      const scrollToSlide = (idx) => {
+        const slides = getActiveSlides();
+        if (!slides.length) return;
+        const wrapped = ((idx % slides.length) + slides.length) % slides.length;
+        const target = slides[wrapped];
+        track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+        syncGalleryState(wrapped);
+      };
+
+      prevBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        scrollToSlide(currentIdx - 1);
+      });
+      nextBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        scrollToSlide(currentIdx + 1);
+      });
+      counterBtn.addEventListener("click", () => openLightbox(venue, currentIdx, getActiveUrls()));
+
+      let scrollTick = null;
+      track.addEventListener("scroll", () => {
+        clearTimeout(scrollTick);
+        scrollTick = setTimeout(() => {
+          const slides = getActiveSlides();
+          if (!slides.length) return;
+          const approx = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+          syncGalleryState(approx);
+        }, 70);
+      });
+
+      track.querySelectorAll(".gallery-slide").forEach(slide => {
+        const img = slide.querySelector("img");
+        const origIdx = slide.dataset.slideIdx;
+        slide.addEventListener("click", () => {
+          const visibleIdx = getActiveSlides().indexOf(slide);
+          openLightbox(venue, Math.max(visibleIdx, 0), getActiveUrls());
+        });
+        img.addEventListener("error", () => {
+          slide.hidden = true;
+          const matchingThumb = thumbsWrap.querySelector(`[data-thumb-idx="${origIdx}"]`);
+          if (matchingThumb) matchingThumb.hidden = true;
+          syncGalleryState(currentIdx);
+        });
+      });
+
+      thumbsWrap.querySelectorAll(".gallery-thumb").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const visibleThumbs = [...thumbsWrap.querySelectorAll(".gallery-thumb:not([hidden])")];
+          const idx = visibleThumbs.indexOf(btn);
+          if (idx >= 0) scrollToSlide(idx);
+        });
+      });
+    }
+
     document.getElementById("copyAddressBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(venue.address);
@@ -999,8 +1211,16 @@
       }
     }
 
-    renderApp();
+    renderMapMarkers(getFilteredVenues());
+    updateCardSelectionClasses();
     syncUrl();
+  }
+
+  function updateCardSelectionClasses() {
+    venueListEl.querySelectorAll(".venue-card").forEach(card => {
+      const cid = Number(card.dataset.venueId);
+      card.classList.toggle("selected", cid === state.selectedId);
+    });
   }
 
   function closeDrawer(options) {
@@ -1008,13 +1228,15 @@
     state.drawerOpen = false;
     if (!opts.keepSelection) {
       state.selectedId = null;
+      updateHeaderGmapsLink(null);
       updateRouteLine(null);
     }
     detailDrawer.classList.remove("open");
     detailDrawer.setAttribute("aria-hidden", "true");
     drawerBackdrop.hidden = true;
     updateShellModalClasses();
-    renderApp();
+    renderMapMarkers(getFilteredVenues());
+    updateCardSelectionClasses();
     syncUrl();
   }
 
@@ -1173,6 +1395,7 @@
     filtered.forEach(v => {
       const card = document.createElement("article");
       card.className = "venue-card" + (state.selectedId === v.id ? " selected" : "");
+      card.dataset.venueId = String(v.id);
       card.setAttribute("role", "listitem");
 
       const isSaved = state.picks.has(v.id);
@@ -1190,27 +1413,46 @@
         row3Html = `${tag}<span>${escapeHtml(hook)}</span>`;
       }
 
-      card.innerHTML = `
-        <div class="card-row-1">
-          <div class="card-identity">
+      const heroImg = (v.images && v.images[0]) || "";
+      const thumbBlock = heroImg
+        ? `
+          <div class="card-thumb-wrap">
+            <img class="card-thumb" src="${escapeHtml(heroImg)}" alt="${escapeHtml(v.short_name)}" loading="lazy" referrerpolicy="no-referrer" />
             <div class="card-num type-${escapeHtml(v.place_type)}">${v.id}</div>
-            <div class="card-title">${escapeHtml(v.name)}</div>
           </div>
-          <div class="card-right">
-            <span class="card-rating">&#9733; ${v.rating}</span>
-            <button type="button" class="card-heart${isSaved ? " saved" : ""}" data-heart="${v.id}" aria-label="${isSaved ? "Remove from Picks" : "Save to Picks"}">${isSaved ? "&#9829;" : "&#9825;"}</button>
+        `
+        : `<div class="card-num type-${escapeHtml(v.place_type)}">${v.id}</div>`;
+
+      card.innerHTML = `
+        ${thumbBlock}
+        <div class="card-content">
+          <div class="card-row-1">
+            <div class="card-identity">
+              <div class="card-title">${escapeHtml(v.name)}</div>
+            </div>
+            <div class="card-right">
+              <span class="card-rating">&#9733; ${v.rating}</span>
+              <button type="button" class="card-heart${isSaved ? " saved" : ""}" data-heart="${v.id}" aria-label="${isSaved ? "Remove from Picks" : "Save to Picks"}">${isSaved ? "&#9829;" : "&#9825;"}</button>
+            </div>
           </div>
+          <div class="card-row-2">
+            <span>${escapeHtml(v.place_type_label)}</span>
+            <span>&middot;</span>
+            <span>${escapeHtml(v.city)}</span>
+            <span>&middot;</span>
+            <span class="card-drive">${v.drive_min} min</span>
+            ${closeLabel ? `<span>&middot;</span><span class="card-close">${escapeHtml(closeLabel)}</span>` : ""}
+          </div>
+          <div class="card-row-3">${row3Html}</div>
         </div>
-        <div class="card-row-2">
-          <span>${escapeHtml(v.place_type_label)}</span>
-          <span>&middot;</span>
-          <span>${escapeHtml(v.city)}</span>
-          <span>&middot;</span>
-          <span class="card-drive">${v.drive_min} min</span>
-          ${closeLabel ? `<span>&middot;</span><span class="card-close">${escapeHtml(closeLabel)}</span>` : ""}
-        </div>
-        <div class="card-row-3">${row3Html}</div>
       `;
+
+      const cardThumbImg = card.querySelector(".card-thumb");
+      if (cardThumbImg) {
+        cardThumbImg.addEventListener("error", () => {
+          cardThumbImg.style.display = "none";
+        });
+      }
 
       card.querySelector("[data-heart]").addEventListener("click", e => {
         e.stopPropagation();
@@ -1383,7 +1625,41 @@
   });
   fitAllBtn.addEventListener("click", () => fitVisibleBounds(true, true));
 
+  // Lightbox controls (desktop keyboard + mobile touch swipe)
+  lightboxPrev.addEventListener("click", () => {
+    lightboxState.index -= 1;
+    renderLightboxFrame();
+  });
+  lightboxNext.addEventListener("click", () => {
+    lightboxState.index += 1;
+    renderLightboxFrame();
+  });
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxEl.addEventListener("click", e => {
+    if (e.target === lightboxStage) closeLightbox();
+  });
+
+  let touchStartX = null;
+  lightboxStage.addEventListener("touchstart", e => {
+    if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  lightboxStage.addEventListener("touchend", e => {
+    if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 40) {
+      lightboxState.index += dx < 0 ? 1 : -1;
+      renderLightboxFrame();
+    }
+  }, { passive: true });
+
   window.addEventListener("keydown", e => {
+    if (lightboxState.open) {
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowRight") { lightboxState.index += 1; renderLightboxFrame(); }
+      else if (e.key === "ArrowLeft") { lightboxState.index -= 1; renderLightboxFrame(); }
+      return;
+    }
     if (e.key === "Escape") {
       closeAllPopovers();
       if (state.filterSheetOpen) closeFilterSheet();
